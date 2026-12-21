@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpeakLume AI | Lesson 2</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #050b24, #102d75);
+      color: white;
+      padding: 30px 16px;
+    }
+    .container {
+      max-width: 750px;
+      margin: auto;
+    }
+    h1 { color: #35dcff; }
+    h2, h3 { line-height: 1.35; }
+    .card {
+      background: #123c91;
+      padding: 22px;
+      margin: 18px 0;
+      border-radius: 16px;
+    }
+    button {
+      background: linear-gradient(90deg, #00d9ed, #8d8cff);
+      border: 0;
+      padding: 12px 20px;
+      border-radius: 9px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 6px 4px 6px 0;
+      color: #06102c;
+    }
+    button:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
+    }
+    .answer {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #244d9c;
+      color: white;
+    }
+    .medium-level-card {
+      background: linear-gradient(135deg, #5724a7, #8f3dcc 55%, #ba5de8);
+      border: 1px solid #d19cff;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(98, 38, 155, 0.35);
+    }
+    .hard-level-card {
+      background: linear-gradient(135deg, #a84b05, #e97812 55%, #f4b33f);
+      border: 1px solid #ffd179;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(180, 92, 10, 0.35);
+    }
+    .medium-level-card h2,
+    .hard-level-card h2 {
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .medium-level-card .answer {
+      background: rgba(35, 15, 79, 0.78);
+      border: 1px solid rgba(225, 192, 255, 0.65);
+    }
+    .hard-level-card .answer {
+      background: rgba(83, 39, 7, 0.82);
+      border: 1px solid rgba(255, 219, 140, 0.72);
+    }
+    .medium-level-card .answer:focus-visible,
+    .hard-level-card .answer:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
+    }
+    .translation {
+      color: #aebbd0;
+      font-size: 14px;
+      margin: -8px 0 12px;
+    }
+    .pronunciation {
+      color: #7ff4ff;
+      font-size: 14px;
+      margin: -6px 0 12px;
+    }
+    .category-note {
+      color: #d8e7ff;
+    }
+    .speaking-practice {
+      border: 1px solid #35dcff;
+    }
+    .practice-intro {
+      color: #d8e7ff;
+    }
+    .practice-item {
+      background: #0d2f70;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .practice-target {
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+      margin-top: 0;
+    }
+    .practice-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .practice-actions button {
+      margin: 0;
+    }
+    .mic-button {
+      min-width: 130px;
+    }
+    .mic-button.listening {
+      background: linear-gradient(90deg, #ff5f78, #ff9d68);
+      animation: listeningPulse 1s infinite alternate;
+    }
+    .retry-button {
+      background: transparent;
+      border: 2px solid #35dcff;
+      color: #ffffff;
+    }
+    .speech-status {
+      color: #d8e7ff;
+      min-height: 20px;
+    }
+    .recognized-label {
+      color: #aebbd0;
+      margin-bottom: 4px;
+    }
+    .recognized-text {
+      color: #ffffff;
+      font-weight: bold;
+    }
+    .speech-feedback {
+      font-weight: bold;
+      min-height: 20px;
+    }
+    .speech-feedback.correct {
+      color: #54f5c5;
+    }
+    .speech-feedback.try-again {
+      color: #ffd27a;
+    }
+    .quiz-score {
+      color: #54f5c5;
+      font-weight: bold;
+    }
+    .quiz-feedback {
+      color: #d8e7ff;
+    }
+    .quiz-question {
+      margin-top: 24px;
+    }
+    .quiz-bengali {
+      color: #d8e7ff;
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 6px 0 12px;
+    }
+    .medium-level-card .quiz-bengali,
+    .hard-level-card .quiz-bengali {
+      color: #ffffff;
+    }
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .button-row button {
+      margin: 0;
+    }
+    @keyframes listeningPulse {
+      from { box-shadow: 0 0 0 0 rgba(255, 95, 120, 0.55); }
+      to { box-shadow: 0 0 0 8px rgba(255, 95, 120, 0); }
+    }
+    @media (max-width: 480px) {
+      body { padding: 20px 12px; }
+      .card { padding: 18px; }
+      .practice-actions,
+      .button-row {
+        flex-direction: column;
+      }
+      .practice-actions button,
+      .button-row button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>SpeakLume AI</h1>
+    <h2>Lesson 2: Daily Conversations</h2>
+    <p>Beginner English Practice</p>
+
+    <section class="card">
+      <h3>Learn Everyday English</h3>
+      <p class="category-note">Listen to each sentence, read the Bengali meaning and pronunciation, then try speaking it.</p>
+    </section>
+
+    <section class="card speaking-practice" id="speakingPractice">
+      <h3>Daily Conversation Practice</h3>
+      <p class="practice-intro">Tap Listen to hear a soft English voice. Tap Speak and say the displayed sentence.</p>
+      <div id="practiceList"></div>
+    </section>
+
+    <section class="card">
+      <h2>Basic Quiz</h2>
+      <p>Choose the correct Bengali meaning.</p>
+      <div id="basicQuiz"></div>
+      <p class="quiz-score" id="basicScore">Basic Score: 0 / 5</p>
+      <p class="quiz-feedback" id="basicFeedback">Complete the quiz to see your result.</p>
+    </section>
+
+    <section class="card medium-level-card">
+      <h2>Medium Quiz</h2>
+      <p>Choose the best answer for each everyday situation.</p>
+      <div id="mediumQuiz"></div>
+      <p class="quiz-score" id="mediumScore">Medium Score: 0 / 5</p>
+      <p class="quiz-feedback" id="mediumFeedback">Complete the quiz to see your result.</p>
+    </section>
+
+    <section class="card hard-level-card">
+      <h2>Hard Quiz</h2>
+      <p>Choose the most natural and polite response.</p>
+      <div id="hardQuiz"></div>
+      <p class="quiz-score" id="hardScore">Hard Score: 0 / 5</p>
+      <p class="quiz-feedback" id="hardFeedback">Complete the quiz to see your result.</p>
+    </section>
+
+    <div class="button-row">
+      <button type="button" onclick="location.href='lessons.html'">← Back to Lessons</button>
+      <button type="button" onclick="location.href='dashboard.html'">Dashboard</button>
+    </div>
+  </main>
+
+  <script src="progress.js"></script>
+  <script>
+    const conversationSentences = [
+      {
+        category: "Greetings",
+        english: "Good morning!",
+        bengali: "সুপ্রভাত!",
+        pronunciation: "গুড মর্নিং"
+      },
+      {
+        category: "Greetings",
+        english: "How are you today?",
+        bengali: "আজ আপনি কেমন আছেন?",
+        pronunciation: "হাউ আর ইউ টুডে"
+      },
+      {
+        category: "Greetings",
+        english: "It is nice to see you.",
+        bengali: "আপনাকে দেখে ভালো লাগলো।",
+        pronunciation: "ইট ইজ নাইস টু সি ইউ"
+      },
+      {
+        category: "Greetings",
+        english: "Have a wonderful day!",
+        bengali: "আপনার দিনটি সুন্দর কাটুক!",
+        pronunciation: "হ্যাভ এ ওয়ান্ডারফুল ডে"
+      },
+      {
+        category: "At home",
+        english: "Please close the door.",
+        bengali: "দয়া করে দরজাটি বন্ধ করুন।",
+        pronunciation: "প্লিজ ক্লোজ দ্য ডোর"
+      },
+      {
+        category: "At home",
+        english: "I am cooking dinner.",
+        bengali: "আমি রাতের খাবার রান্না করছি।",
+        pronunciation: "আই এম কুকিং ডিনার"
+      },
+      {
+        category: "At home",
+        english: "Can you help me?",
+        bengali: "আপনি কি আমাকে সাহায্য করতে পারেন?",
+        pronunciation: "ক্যান ইউ হেল্প মি"
+      },
+      {
+        category: "At home",
+        english: "The water is boiling.",
+        bengali: "জল ফুটছে।",
+        pronunciation: "দ্য ওয়াটার ইজ বয়লিং"
+      },
+      {
+        category: "At the market",
+        english: "How much is this?",
+        bengali: "এটির দাম কত?",
+        pronunciation: "হাউ মাচ ইজ ডিস"
+      },
+      {
+        category: "At the market",
+        english: "I would like two kilograms of rice.",
+        bengali: "আমি দুই কিলোগ্রাম চাল চাই।",
+        pronunciation: "আই উড লাইক টু কিলোগ্রামস অফ রাইস"
+      },
+      {
+        category: "At the market",
+        english: "Can I have a bag?",
+        bengali: "আমি কি একটি ব্যাগ পেতে পারি?",
+        pronunciation: "ক্যান আই হ্যাভ এ ব্যাগ"
+      },
+      {
+        category: "At the market",
+        english: "Please give me the bill.",
+        bengali: "দয়া করে আমাকে বিলটি দিন।",
+        pronunciation: "প্লিজ গিভ মি দ্য বিল"
+      },
+      {
+        category: "Asking questions",
+        english: "Where is the bus stop?",
+        bengali: "বাস স্টপ কোথায়?",
+        pronunciation: "হোয়ার ইজ দ্য বাস স্টপ"
+      },
+      {
+        category: "Asking questions",
+        english: "What time is it?",
+        bengali: "এখন কয়টা বাজে?",
+        pronunciation: "ওয়াট টাইম ইজ ইট"
+      },
+      {
+        category: "Asking questions",
+        english: "Could you repeat that?",
+        bengali: "আপনি কি সেটা আবার বলবেন?",
+        pronunciation: "কুড ইউ রিপিট দ্যাট"
+      },
+      {
+        category: "Asking questions",
+        english: "How do I get to the station?",
+        bengali: "স্টেশনে কীভাবে যাব?",
+        pronunciation: "হাউ ডু আই গেট টু দ্য স্টেশন"
+      },
+      {
+        category: "Everyday conversations",
+        english: "I am feeling well.",
+        bengali: "আমি ভালো আছি।",
+        pronunciation: "আই এম ফিলিং ওয়েল"
+      },
+      {
+        category: "Everyday conversations",
+        english: "I am very busy today.",
+        bengali: "আজ আমি খুব ব্যস্ত।",
+        pronunciation: "আই এম ভেরি বিজি টুডে"
+      },
+      {
+        category: "Everyday conversations",
+        english: "Thank you for your help.",
+        bengali: "আপনার সাহায্যের জন্য ধন্যবাদ।",
+        pronunciation: "থ্যাঙ্ক ইউ ফর ইয়োর হেল্প"
+      },
+      {
+        category: "Everyday conversations",
+        english: "See you tomorrow!",
+        bengali: "কাল দেখা হবে!",
+        pronunciation: "সি ইউ টুমরো"
+      }
+    ];
+
+    const basicQuestions = [
+      {
+        question: "What does 'Good morning!' mean?",
+        translation: "“Good morning!” এর অর্থ কী?",
+        options: ["শুভ রাত্রি", "সুপ্রভাত", "ধন্যবাদ"],
+        answer: 1
+      },
+      {
+        question: "What does 'How much is this?' mean?",
+        translation: "“How much is this?” এর অর্থ কী?",
+        options: ["এটির দাম কত?", "এটি কোথায়?", "এটি কেমন?"],
+        answer: 0
+      },
+      {
+        question: "What does 'Please close the door.' mean?",
+        translation: "“Please close the door.” এর অর্থ কী?",
+        options: ["দয়া করে জানালাটি খুলুন", "দয়া করে দরজাটি বন্ধ করুন", "দয়া করে বসুন"],
+        answer: 1
+      },
+      {
+        question: "What does 'Thank you for your help.' mean?",
+        translation: "“Thank you for your help.” এর অর্থ কী?",
+        options: ["আপনার সাহায্যের জন্য ধন্যবাদ", "আপনার নাম কী?", "আজ আপনি কেমন আছেন?"],
+        answer: 0
+      },
+      {
+        question: "What does 'Where is the bus stop?' mean?",
+        translation: "“Where is the bus stop?” এর অর্থ কী?",
+        options: ["বাস কখন আসবে?", "বাস স্টপ কোথায়?", "বাসের দাম কত?"],
+        answer: 1
+      }
+    ];
+
+    const mediumQuestions = [
+      {
+        question: "You want two kilograms of rice. What should you say?",
+        translation: "আপনি দুই কিলোগ্রাম চাল চান। আপনাকে কী বলতে হবে?",
+        options: ["I would like two kilograms of rice.", "I am very busy today.", "What time is it?"],
+        optionTranslations: ["আমি দুই কিলোগ্রাম চাল চাই।", "আজ আমি খুব ব্যস্ত।", "এখন কয়টা বাজে?"],
+        answer: 0
+      },
+      {
+        question: "You did not hear the answer. What should you say?",
+        translation: "আপনি উত্তরটি শুনতে পাননি। আপনাকে কী বলতে হবে?",
+        options: ["Could you repeat that?", "Please give me the bill.", "Have a wonderful day!"],
+        optionTranslations: ["আপনি কি সেটা আবার বলবেন?", "দয়া করে আমাকে বিলটি দিন।", "আপনার দিনটি সুন্দর কাটুক!"],
+        answer: 0
+      },
+      {
+        question: "You need directions to the station. What should you ask?",
+        translation: "আপনাকে স্টেশনের পথ জানতে হবে। আপনাকে কী জিজ্ঞেস করতে হবে?",
+        options: ["How do I get to the station?", "Can I have a bag?", "The water is boiling."],
+        optionTranslations: ["স্টেশনে কীভাবে যাব?", "আমি কি একটি ব্যাগ পেতে পারি?", "জল ফুটছে।"],
+        answer: 0
+      },
+      {
+        question: "Someone has helped you. Which reply is polite?",
+        translation: "কেউ আপনাকে সাহায্য করেছে। কোন উত্তরটি বিনয়ী?",
+        options: ["Thank you for your help.", "I am cooking dinner.", "How much is this?"],
+        optionTranslations: ["আপনার সাহায্যের জন্য ধন্যবাদ।", "আমি রাতের খাবার রান্না করছি।", "এটির দাম কত?"],
+        answer: 0
+      },
+      {
+        question: "You want to know the price. What should you ask?",
+        translation: "আপনি দাম জানতে চান। আপনাকে কী জিজ্ঞেস করতে হবে?",
+        options: ["How are you today?", "How much is this?", "Where is the bus stop?"],
+        optionTranslations: ["আজ আপনি কেমন আছেন?", "এটির দাম কত?", "বাস স্টপ কোথায়?"],
+        answer: 1
+      }
+    ];
+
+    const hardQuestions = [
+      {
+        question: "You want to ask for a bag politely at the market.",
+        translation: "আপনি বাজারে বিনয়ীভাবে একটি ব্যাগ চাইলে কী বলবেন?",
+        options: ["Can I have a bag?", "Bag, now!", "Where is the bag?"],
+        optionTranslations: ["আমি কি একটি ব্যাগ পেতে পারি?", "ব্যাগ, এখন!", "ব্যাগটি কোথায়?"],
+        answer: 0
+      },
+      {
+        question: "You want to ask someone to say something again politely.",
+        translation: "আপনি কাউকে কিছু আবার বলতে বলার জন্য বিনয়ীভাবে কী বলবেন?",
+        options: ["Say it again!", "Could you repeat that?", "What?"],
+        optionTranslations: ["আবার বলুন!", "আপনি কি সেটা আবার বলবেন?", "কী?"],
+        answer: 1
+      },
+      {
+        question: "You want to ask for directions in a natural way.",
+        translation: "আপনি স্বাভাবিকভাবে পথ জানতে চাইলে কী বলবেন?",
+        options: ["Tell station!", "How do I get to the station?", "Station where?"],
+        optionTranslations: ["স্টেশন বলুন!", "স্টেশনে কীভাবে যাব?", "স্টেশন কোথায়?"],
+        answer: 1
+      },
+      {
+        question: "Which sentence is the most polite way to ask for the bill?",
+        translation: "বিল চাইতে সবচেয়ে বিনয়ী বাক্য কোনটি?",
+        options: ["Give me the bill.", "Please give me the bill.", "Bill!"],
+        optionTranslations: ["আমাকে বিলটি দিন।", "দয়া করে আমাকে বিলটি দিন।", "বিল!"],
+        answer: 1
+      },
+      {
+        question: "Which response is suitable when saying goodbye for tomorrow?",
+        translation: "আগামীকাল বিদায় বলার জন্য কোন উত্তরটি উপযুক্ত?",
+        options: ["See you tomorrow!", "I am feeling well.", "How much is this?"],
+        optionTranslations: ["কাল দেখা হবে!", "আমি ভালো আছি।", "এটির দাম কত?"],
+        answer: 0
+      }
+    ];
+
+    let activeRecognition = null;
+
+    function renderPracticeItems() {
+      const practiceList = document.getElementById("practiceList");
+      let currentCategory = "";
+
+      conversationSentences.forEach((item, index) => {
+        if (item.category !== currentCategory) {
+          currentCategory = item.category;
+          const heading = document.createElement("h4");
+          heading.textContent = currentCategory;
+          practiceList.appendChild(heading);
+        }
+
+        const itemElement = document.createElement("div");
+        itemElement.className = "practice-item";
+        itemElement.innerHTML =
+          '<p class="practice-target">' + escapeHtml(item.english) + '</p>' +
+          '<p class="translation">বাংলা অর্থ: ' + escapeHtml(item.bengali) + '</p>' +
+          '<p class="pronunciation">বাংলা উচ্চারণ: ' + escapeHtml(item.pronunciation) + '</p>' +
+          '<div class="practice-actions">' +
+          '<button type="button" onclick="speak(' + index + ')">🔊 Listen</button>' +
+          '<button type="button" class="mic-button" id="micButton' + index + '" onclick="startSpeakingPractice(' + index + ')">🎤 Speak</button>' +
+          '<button type="button" class="retry-button" id="retryButton' + index + '" onclick="retrySpeakingPractice(' + index + ')" hidden>Retry</button>' +
+          '</div>' +
+          '<p class="speech-status" id="speechStatus' + index + '" role="status" aria-live="polite">Tap Speak when you are ready.</p>' +
+          '<p class="recognized-label">Recognized words:</p>' +
+          '<p class="recognized-text" id="recognizedWords' + index + '">—</p>' +
+          '<p class="speech-feedback" id="speechFeedback' + index + '" aria-live="polite"></p>';
+        practiceList.appendChild(itemElement);
+      });
+    }
+
+    function escapeHtml(text) {
+      const element = document.createElement("div");
+      element.textContent = text;
+      return element.innerHTML;
+    }
+
+    function getPreferredVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      return voices.find(voice =>
+        voice.name.includes("Microsoft Heera") &&
+        voice.lang.toLowerCase().startsWith("en-in")
+      ) ||
+      voices.find(voice =>
+        voice.lang.toLowerCase().startsWith("en-in") &&
+        /female|heera|neerja|zira|samantha/i.test(voice.name)
+      ) ||
+      voices.find(voice =>
+        voice.lang.toLowerCase().startsWith("en-in")
+      ) ||
+      voices.find(voice =>
+        voice.lang.toLowerCase().startsWith("en")
+      ) ||
+      null;
+    }
+
+    function waitForPreferredVoice(callback) {
+      const voice = getPreferredVoice();
+      if (voice) {
+        callback(voice);
+        return;
+      }
+
+      let fallbackTimer = null;
+      let hasCompleted = false;
+      const retryVoiceLoading = function() {
+        if (hasCompleted) {
+          return;
+        }
+        const retriedVoice = getPreferredVoice();
+        if (retriedVoice) {
+          hasCompleted = true;
+          callback(retriedVoice);
+        } else if (!fallbackTimer) {
+          fallbackTimer = window.setTimeout(function() {
+            if (!hasCompleted) {
+              hasCompleted = true;
+              callback(getPreferredVoice());
+            }
+          }, 1500);
+        }
+      };
+
+      window.speechSynthesis.addEventListener(
+        "voiceschanged",
+        retryVoiceLoading,
+        { once: true }
+      );
+      window.setTimeout(retryVoiceLoading, 1500);
+    }
+
+    function speak(index) {
+      const text = conversationSentences[index].english;
+      waitForPreferredVoice(function(voice) {
+        const speech = new SpeechSynthesisUtterance(text);
+        if (voice) {
+          speech.voice = voice;
+        }
+        speech.lang = "en-IN";
+        speech.rate = 0.82;
+        speech.pitch = 1.12;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(speech);
+      });
+    }
+
+    function normalizeSpeech(text) {
+      return text
+        .toLowerCase()
+        .replace(/[.,!?;:'"]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getSpeechComparison(recognizedText, targetText) {
+      const recognizedWords = normalizeSpeech(recognizedText).split(" ").filter(Boolean);
+      const targetWords = normalizeSpeech(targetText).split(" ").filter(Boolean);
+      let matchedWords = 0;
+
+      targetWords.forEach((word, index) => {
+        if (recognizedWords[index] === word) matchedWords++;
+      });
+
+      const correct = recognizedWords.length === targetWords.length &&
+        targetWords.every((word, index) => recognizedWords[index] === word);
+
+      return {
+        correct,
+        message: correct
+          ? "Excellent! You said the sentence correctly."
+          : "Good attempt. You matched " + matchedWords + " of " +
+            targetWords.length + " words. Listen and try again."
+      };
+    }
+
+    function setRecognitionControls(index, isListening) {
+      const micButton = document.getElementById("micButton" + index);
+      micButton.disabled = isListening;
+      micButton.classList.toggle("listening", isListening);
+      micButton.textContent = isListening ? "Listening..." : "🎤 Speak";
+    }
+
+    function showRecognitionError(index, errorCode) {
+      const status = document.getElementById("speechStatus" + index);
+      const feedback = document.getElementById("speechFeedback" + index);
+      const retryButton = document.getElementById("retryButton" + index);
+      const errorMessages = {
+        "no-speech": "No speech detected. Please speak clearly and try again.",
+        "audio-capture": "No microphone was found. Check your microphone and retry.",
+        "not-allowed": "Microphone access was blocked. Allow access and retry.",
+        "network": "A network error interrupted recognition. Please retry.",
+        "aborted": "Listening was stopped. Tap Retry to try again.",
+        "service-not-allowed": "Speech recognition is unavailable in this browser."
+      };
+
+      status.textContent = errorMessages[errorCode] ||
+        "Speech recognition stopped. Please retry.";
+      feedback.textContent = "";
+      feedback.className = "speech-feedback try-again";
+      retryButton.hidden = false;
+    }
+
+    function startSpeakingPractice(index) {
+      const SpeechRecognition = window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+      const status = document.getElementById("speechStatus" + index);
+      const recognizedWords = document.getElementById("recognizedWords" + index);
+      const feedback = document.getElementById("speechFeedback" + index);
+      const retryButton = document.getElementById("retryButton" + index);
+
+      if (!SpeechRecognition) {
+        status.textContent = "Speech recognition is not supported in this browser.";
+        feedback.textContent = "Please use a browser with Speech Recognition support.";
+        feedback.className = "speech-feedback try-again";
+        retryButton.hidden = false;
+        return;
+      }
+
+      if (activeRecognition) {
+        activeRecognition.abort();
+      }
+
+      const recognition = new SpeechRecognition();
+      activeRecognition = recognition;
+      recognition.lang = "en-IN";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      let hasOutcome = false;
+      recognizedWords.textContent = "—";
+      feedback.textContent = "";
+      feedback.className = "speech-feedback";
+      retryButton.hidden = true;
+      setRecognitionControls(index, true);
+
+      recognition.onstart = function() {
+        status.textContent = "Listening... Speak the displayed sentence.";
+      };
+
+      recognition.onresult = function(event) {
+        hasOutcome = true;
+        const transcript = event.results[0][0].transcript.trim();
+        const comparison = getSpeechComparison(
+          transcript,
+          conversationSentences[index].english
+        );
+
+        recognizedWords.textContent = transcript;
+        feedback.textContent = comparison.message;
+        feedback.className = comparison.correct
+          ? "speech-feedback correct"
+          : "speech-feedback try-again";
+        status.textContent = comparison.correct
+          ? "Great pronunciation!"
+          : "Review the recognized words below.";
+        retryButton.hidden = false;
+      };
+
+      recognition.onnomatch = function() {
+        hasOutcome = true;
+        status.textContent = "No clear words were recognized. Please try again.";
+        feedback.textContent = "";
+        retryButton.hidden = false;
+      };
+
+      recognition.onerror = function(event) {
+        hasOutcome = true;
+        showRecognitionError(index, event.error);
+      };
+
+      recognition.onend = function() {
+        setRecognitionControls(index, false);
+        if (activeRecognition === recognition) {
+          activeRecognition = null;
+        }
+        if (!hasOutcome) {
+          status.textContent = "No speech was captured. Tap Retry to try again.";
+          retryButton.hidden = false;
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (error) {
+        if (activeRecognition === recognition) {
+          activeRecognition = null;
+        }
+        setRecognitionControls(index, false);
+        status.textContent = "Could not start the microphone. Please retry.";
+        feedback.textContent = error.message;
+        feedback.className = "speech-feedback try-again";
+        retryButton.hidden = false;
+        console.error("Speech recognition could not start:", error);
+      }
+    }
+
+    function retrySpeakingPractice(index) {
+      startSpeakingPractice(index);
+    }
+
+    function renderQuiz(containerId, questions, level) {
+      const container = document.getElementById(containerId);
+
+      questions.forEach((question, questionIndex) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "quiz-question";
+        wrapper.innerHTML = '<h3>Question ' + (questionIndex + 1) + '</h3>' +
+          '<p>' + escapeHtml(question.question) + '</p>';
+
+        if (question.translation) {
+          const questionTranslation = document.createElement("p");
+          questionTranslation.className = "quiz-bengali";
+          questionTranslation.textContent = question.translation;
+          wrapper.appendChild(questionTranslation);
+        }
+
+        question.options.forEach((option, optionIndex) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "answer";
+          button.textContent =
+            String.fromCharCode(65 + optionIndex) + ". " + option;
+          button.onclick = function() {
+            checkQuizAnswer(level, questionIndex, optionIndex);
+          };
+          wrapper.appendChild(button);
+
+          if (question.optionTranslations &&
+              question.optionTranslations[optionIndex]) {
+            const optionTranslation = document.createElement("p");
+            optionTranslation.className = "quiz-bengali";
+            optionTranslation.textContent =
+              question.optionTranslations[optionIndex];
+            wrapper.appendChild(optionTranslation);
+          }
+        });
+
+        const result = document.createElement("p");
+        result.id = level + "Result" + questionIndex;
+        wrapper.appendChild(result);
+        container.appendChild(wrapper);
+      });
+    }
+
+    const quizState = {
+      basic: { answers: [false, false, false, false, false], attempted: [false, false, false, false, false], questions: basicQuestions },
+      medium: { answers: [false, false, false, false, false], attempted: [false, false, false, false, false], questions: mediumQuestions },
+      hard: { answers: [false, false, false, false, false], attempted: [false, false, false, false, false], questions: hardQuestions }
+    };
+
+    function checkQuizAnswer(level, questionIndex, optionIndex) {
+      const state = quizState[level];
+      const correct = optionIndex === state.questions[questionIndex].answer;
+      state.answers[questionIndex] = correct;
+      state.attempted[questionIndex] = true;
+
+      document.getElementById(level + "Result" + questionIndex).textContent =
+        correct ? "Correct! Excellent work!" : "Not quite. Try again!";
+
+      const total = state.answers.filter(Boolean).length;
+      document.getElementById(level + "Score").textContent =
+        level.charAt(0).toUpperCase() + level.slice(1) +
+        " Score: " + total + " / 5";
+      if (state.attempted.every(Boolean)) {
+        SpeakLumeProgress.saveLessonScore(
+          "lesson2",
+          level,
+          total,
+          5,
+          true
+        );
+
+        let feedback = "Keep practising. Review the questions and try again.";
+        if (total === 5) feedback = "Excellent! Perfect score!";
+        else if (total >= 4) feedback = "Very good! You understand daily English well.";
+        else if (total >= 3) feedback = "Good progress! Keep practising.";
+        document.getElementById(level + "Feedback").textContent = feedback;
+      }
+    }
+
+    renderPracticeItems();
+    renderQuiz("basicQuiz", basicQuestions, "basic");
+    renderQuiz("mediumQuiz", mediumQuestions, "medium");
+    renderQuiz("hardQuiz", hardQuestions, "hard");
+  </script>
+</body>
+</html>

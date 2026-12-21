@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpeakLume AI | Translator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #050b24, #102d75);
+      color: #ffffff;
+      padding: 30px 16px;
+    }
+    .container {
+      max-width: 780px;
+      margin: auto;
+    }
+    h1 {
+      color: #35dcff;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      color: #c5d4ef;
+      margin-top: 0;
+      line-height: 1.5;
+    }
+    .card {
+      background: #123c91;
+      padding: 24px;
+      margin: 18px 0;
+      border-radius: 16px;
+      border: 1px solid rgba(53, 220, 255, 0.35);
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 126px;
+      resize: vertical;
+      border: 2px solid #35dcff;
+      border-radius: 12px;
+      padding: 14px;
+      font: inherit;
+      font-size: 18px;
+      color: #07102c;
+      background: #ffffff;
+    }
+    textarea:focus,
+    select:focus,
+    button:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
+    }
+    .direction-row,
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .direction-buttons {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .direction-button {
+      flex: 1;
+      border: 2px solid transparent;
+      color: #ffffff;
+    }
+    .direction-button.en-bn {
+      background: linear-gradient(90deg, #00a9d8, #0876d1);
+    }
+    .direction-button.bn-en {
+      background: linear-gradient(90deg, #7d32d9, #b23ed1);
+    }
+    .direction-button.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
+      filter: brightness(1.12);
+    }
+    select {
+      flex: 1;
+      min-width: 220px;
+      border: 2px solid #35dcff;
+      border-radius: 9px;
+      padding: 11px;
+      font: inherit;
+      color: #07102c;
+      background: #ffffff;
+    }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 12px 18px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #07102c;
+      background: linear-gradient(90deg, #00d9ed, #8d8cff);
+    }
+    button:hover {
+      filter: brightness(1.08);
+    }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+    .secondary {
+      background: transparent;
+      border: 2px solid #35dcff;
+      color: #ffffff;
+    }
+    .mic-button.listening {
+      background: linear-gradient(90deg, #ff5f78, #ff9d68);
+      animation: listeningPulse 1s infinite alternate;
+    }
+    .result-box {
+      min-height: 126px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #0d2f70;
+      border: 1px solid rgba(53, 220, 255, 0.45);
+      font-size: 18px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .status {
+      min-height: 22px;
+      color: #d8e7ff;
+      margin: 10px 0 0;
+    }
+    .status.error {
+      color: #ffd27a;
+      font-weight: bold;
+    }
+    .detected {
+      color: #54f5c5;
+      font-size: 14px;
+      margin: 8px 0 0;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    @keyframes listeningPulse {
+      from { box-shadow: 0 0 0 0 rgba(255, 95, 120, 0.55); }
+      to { box-shadow: 0 0 0 8px rgba(255, 95, 120, 0); }
+    }
+    @media (max-width: 480px) {
+      body { padding: 20px 12px; }
+      .card { padding: 18px; }
+      .direction-row,
+      .button-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      button {
+        width: 100%;
+      }
+      .direction-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>SpeakLume AI Translator</h1>
+    <p class="subtitle">Type or speak in English or Bengali. The language is detected automatically.</p>
+
+    <section class="card">
+      <div class="direction-row">
+        <div class="direction-buttons" aria-label="Translation direction">
+          <button type="button" class="direction-button en-bn active"
+            id="enBnButton" aria-pressed="true">English → Bengali</button>
+          <button type="button" class="direction-button bn-en"
+            id="bnEnButton" aria-pressed="false">Bengali → English</button>
+        </div>
+      </div>
+
+      <label for="sourceText">Original text</label>
+      <textarea id="sourceText" placeholder="Type English or Bengali here..."></textarea>
+      <p class="detected" id="detectedLanguage">Selected source: English</p>
+
+      <div class="button-row">
+        <button type="button" id="micButton">🎤 Speak</button>
+        <button type="button" id="listenOriginal">🔊 Listen to Original</button>
+        <button type="button" class="secondary" id="clearButton">Clear</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite">Ready to translate.</p>
+    </section>
+
+    <section class="card">
+      <label for="translatedText">Translation</label>
+      <div class="result-box" id="translatedText" role="region" aria-live="polite">Your translation will appear here.</div>
+      <div class="button-row">
+        <button type="button" id="listenTranslation">🔊 Listen to Translation</button>
+        <button type="button" id="copyButton">Copy Translation</button>
+      </div>
+      <p class="status" id="resultStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <a class="back-link" href="dashboard.html">← Back to Dashboard</a>
+  </main>
+
+  <script>
+    const sourceText = document.getElementById("sourceText");
+    const translatedText = document.getElementById("translatedText");
+    const detectedLanguage = document.getElementById("detectedLanguage");
+    const status = document.getElementById("status");
+    const resultStatus = document.getElementById("resultStatus");
+    const micButton = document.getElementById("micButton");
+    const enBnButton = document.getElementById("enBnButton");
+    const bnEnButton = document.getElementById("bnEnButton");
+    const translationEndpoint =
+      "https://translate.googleapis.com/translate_a/single";
+
+    let activeRecognition = null;
+    let translationTimer = null;
+    let requestController = null;
+    let selectedDirection = "en-bn";
+
+    function containsBengali(text) {
+      return /[\u0980-\u09FF]/.test(text);
+    }
+
+    function getDirection(text) {
+      return selectedDirection;
+    }
+
+    function getLanguageName(languageCode) {
+      return languageCode === "bn" ? "Bengali" : "English";
+    }
+
+    function updateDetectedLanguage() {
+      const text = sourceText.value.trim();
+      if (!text) {
+        detectedLanguage.textContent =
+          "Selected source: " +
+          (selectedDirection === "bn-en" ? "Bengali" : "English");
+        return;
+      }
+
+      const sourceLanguage = selectedDirection === "bn-en"
+        ? "Bengali"
+        : "English";
+      detectedLanguage.textContent =
+        "Selected source: " + sourceLanguage;
+    }
+
+    function setStatus(message, isError) {
+      status.textContent = message;
+      status.className = isError ? "status error" : "status";
+    }
+
+    function setResultStatus(message, isError) {
+      resultStatus.textContent = message;
+      resultStatus.className = isError ? "status error" : "status";
+    }
+
+    function clearTranslation() {
+      translatedText.textContent =
+        "Your translation will appear here.";
+      resultStatus.textContent = "";
+      resultStatus.className = "status";
+    }
+
+    function splitTextIntoChunks(text, maxLength) {
+      const chunks = [];
+      const sentenceMatches =
+        text.match(/[^.!?।]+(?:[.!?।]+|$)/g) || [text];
+      let currentChunk = "";
+
+      sentenceMatches.forEach(function(sentence) {
+        if (sentence.length > maxLength) {
+          if (currentChunk) {
+            chunks.push(currentChunk);
+            currentChunk = "";
+          }
+
+          let remaining = sentence;
+          while (remaining.length > maxLength) {
+            let cutAt = remaining.lastIndexOf(" ", maxLength);
+            if (cutAt <= 0) {
+              cutAt = maxLength;
+            }
+            chunks.push(remaining.slice(0, cutAt));
+            remaining = remaining.slice(cutAt);
+          }
+          currentChunk = remaining;
+          return;
+        }
+
+        if ((currentChunk + sentence).length <= maxLength) {
+          currentChunk += sentence;
+        } else {
+          if (currentChunk) {
+            chunks.push(currentChunk);
+          }
+          currentChunk = sentence;
+        }
+      });
+
+      if (currentChunk) {
+        chunks.push(currentChunk);
+      }
+
+      return chunks;
+    }
+
+    function hasCompleteEnding(sourceTextValue, translatedResult) {
+      const sourceEnding = sourceTextValue.trim().match(/[.!?।]$/);
+      if (!sourceEnding) {
+        return true;
+      }
+
+      const sourcePunctuationCount =
+        (sourceTextValue.match(/[.!?।]/g) || []).length;
+      const targetPunctuationCount =
+        (translatedResult.match(/[.!?।]/g) || []).length;
+
+      return targetPunctuationCount >= sourcePunctuationCount &&
+        /[.!?।]$/.test(translatedResult.trim());
+    }
+
+    function preserveEndingPunctuation(
+      sourceTextValue,
+      translatedResult,
+      targetLanguage
+    ) {
+      const trimmedSource = sourceTextValue.trim();
+      const trimmedResult = translatedResult.trim();
+      const sourceEnding = trimmedSource.slice(-1);
+
+      if (
+        !/[.!?।]/.test(sourceEnding) ||
+        /[.!?।]$/.test(trimmedResult)
+      ) {
+        return translatedResult;
+      }
+
+      let targetEnding = sourceEnding;
+      if (sourceEnding === "।" && targetLanguage === "en") {
+        targetEnding = ".";
+      } else if (sourceEnding === "." && targetLanguage === "bn") {
+        targetEnding = "।";
+      }
+
+      return trimmedResult + targetEnding;
+    }
+
+    function looksIncomplete(sourceTextValue, translatedResult, targetLanguage) {
+      const sourceWords = sourceTextValue
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      const translatedWords = translatedResult
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      const targetScript = targetLanguage === "bn"
+        ? /[\u0980-\u09FF]/
+        : /[A-Za-z]/;
+
+      if (!targetScript.test(translatedResult)) {
+        return true;
+      }
+
+      if (sourceWords.length > 2 &&
+          translatedWords.length < Math.max(1, sourceWords.length * 0.2)) {
+        return true;
+      }
+
+      return !hasCompleteEnding(sourceTextValue, translatedResult);
+    }
+
+    async function translateChunk(text, sourceLanguage, targetLanguage) {
+      const query = new URLSearchParams({
+        client: "gtx",
+        sl: sourceLanguage,
+        tl: targetLanguage,
+        dt: "t",
+        ie: "UTF-8",
+        oe: "UTF-8",
+        q: text
+      });
+
+      const response = await fetch(
+        translationEndpoint + "?" + query.toString(),
+        {
+          method: "GET",
+          signal: requestController.signal,
+          headers: { "Accept": "application/json" }
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Translation service returned status " +
+          response.status + ".");
+      }
+
+      const data = await response.json();
+      const translatedSegments =
+        Array.isArray(data) && Array.isArray(data[0])
+          ? data[0]
+          : [];
+      const translatedResult = translatedSegments
+        .map(function(segment) {
+          return Array.isArray(segment) && typeof segment[0] === "string"
+            ? segment[0]
+            : "";
+        })
+        .join("");
+
+      if (!translatedResult) {
+        throw new Error("The translation service returned no result.");
+      }
+
+      return translatedResult;
+    }
+
+    async function translateText() {
+      const text = sourceText.value;
+      updateDetectedLanguage();
+
+      if (!text.trim()) {
+        clearTranslation();
+        setStatus("Type or speak something to translate.", false);
+        return;
+      }
+
+      const selectedDirection = getDirection(text);
+      const parts = selectedDirection.split("-");
+      const sourceLanguage = parts[0];
+      const targetLanguage = parts[1];
+      if (requestController) {
+        requestController.abort();
+      }
+      requestController = new AbortController();
+
+      setStatus("Translating...", false);
+      translatedText.textContent = "Translating...";
+
+      try {
+        const chunks = splitTextIntoChunks(text, 1800);
+        const translatedChunks = [];
+
+        for (let index = 0; index < chunks.length; index += 1) {
+          translatedChunks.push(
+            await translateChunk(chunks[index], sourceLanguage, targetLanguage)
+          );
+        }
+
+        const translatedResult = preserveEndingPunctuation(
+          text,
+          translatedChunks.join(""),
+          targetLanguage
+        );
+        if (looksIncomplete(text, translatedResult, targetLanguage)) {
+          throw new Error(
+            "The translation result appears incomplete or uncertain."
+          );
+        }
+
+        translatedText.textContent = translatedResult;
+        setStatus(
+          getLanguageName(sourceLanguage) + " to " +
+          getLanguageName(targetLanguage) + " translation ready.",
+          false
+        );
+      } catch (error) {
+        if (error.name === "AbortError") {
+          return;
+        }
+        translatedText.textContent =
+          "Translation could not be completed.";
+        setStatus(
+          error.message ===
+            "The translation result appears incomplete or uncertain."
+            ? "Translation appears incomplete or uncertain. Please try again."
+            : "Translation service error. Check your internet connection and try again.",
+          true
+        );
+        console.error("Translation failed:", error);
+      }
+    }
+
+    function scheduleTranslation() {
+      window.clearTimeout(translationTimer);
+      translationTimer = window.setTimeout(translateText, 500);
+    }
+
+    function getLanguageVoices(languageCode) {
+      const voices = window.speechSynthesis.getVoices();
+      const normalizedLanguage = languageCode.toLowerCase();
+      if (normalizedLanguage === "bn-in" || normalizedLanguage === "bn-bd") {
+        return voices.filter(function(voice) {
+          const voiceLanguage = voice.lang.toLowerCase();
+          return voiceLanguage === "bn" ||
+            voiceLanguage === "bn-in" ||
+            voiceLanguage === "bn-bd";
+        });
+      }
+
+      return voices.filter(function(voice) {
+        return voice.lang.toLowerCase().startsWith("en");
+      });
+    }
+
+    function findFemaleVoice(languageCode) {
+      const languageVoices = getLanguageVoices(languageCode);
+      const normalizedLanguage = languageCode.toLowerCase();
+
+      if (normalizedLanguage === "en-in") {
+        return languageVoices.find(function(voice) {
+          return voice.name.includes("Microsoft Heera");
+        }) || languageVoices.find(function(voice) {
+          return /female|heera|neerja|zira|samantha/i.test(voice.name);
+        }) || null;
+      }
+
+      return languageVoices.find(function(voice) {
+        return /microsoft.*(heera|nabanita)|google.*bengali|female|woman|shreya|nabanita|lekha|taniya|madhabi|purnima/i
+          .test(voice.name);
+      }) || null;
+    }
+
+    function waitForVoice(languageCode, findVoice, callback) {
+      const voice = findVoice(languageCode);
+      if (voice) {
+        callback(voice);
+        return;
+      }
+
+      let completed = false;
+      let fallbackTimer = null;
+      const finish = function() {
+        if (completed) {
+          return;
+        }
+        completed = true;
+        window.clearTimeout(fallbackTimer);
+        window.speechSynthesis.removeEventListener(
+          "voiceschanged",
+          retryVoiceLoading
+        );
+        callback(findVoice(languageCode));
+      };
+      const retryVoiceLoading = function() {
+        const retriedVoice = findVoice(languageCode);
+        if (retriedVoice) {
+          completed = true;
+          window.clearTimeout(fallbackTimer);
+          window.speechSynthesis.removeEventListener(
+            "voiceschanged",
+            retryVoiceLoading
+          );
+          callback(retriedVoice);
+        }
+      };
+
+      window.speechSynthesis.addEventListener(
+        "voiceschanged",
+        retryVoiceLoading
+      );
+      fallbackTimer = window.setTimeout(finish, 1500);
+    }
+
+    function speakText(text, languageCode) {
+      if (!text.trim()) {
+        setResultStatus("There is no text to listen to.", true);
+        return;
+      }
+
+      if (
+        !window.speechSynthesis ||
+        typeof window.SpeechSynthesisUtterance === "undefined"
+      ) {
+        setResultStatus(
+          "Speech synthesis is unavailable in this browser.",
+          true
+        );
+        return;
+      }
+
+      const isBengali = languageCode === "bn-IN" || languageCode === "bn-BD";
+      const findVoice = isBengali
+        ? findBengaliVoice
+        : findFemaleVoice;
+
+      waitForVoice(languageCode, findVoice, function(voice) {
+        if (!voice) {
+          if (isBengali) {
+            setResultStatus(
+              "No Bengali voice is available on this device. Enable or install a Bengali voice (bn-IN or bn-BD) in your device or browser settings, then try again.",
+              true
+            );
+            return;
+          }
+          setResultStatus(
+            "No suitable female English voice is available on this device.",
+            true
+          );
+          return;
+        }
+
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.voice = voice;
+        speech.lang = languageCode;
+        speech.rate = 0.9;
+        speech.pitch = 1.1;
+        try {
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(speech);
+          setResultStatus("Speaking translation...", false);
+        } catch (error) {
+          setResultStatus(
+            "Speech synthesis failed. Please try again.",
+            true
+          );
+          console.error("Translation speech failed:", error);
+        }
+      });
+    }
+
+    function findBengaliVoice(languageCode) {
+      const languageVoices = getLanguageVoices(languageCode);
+      return findFemaleVoice(languageCode) || languageVoices[0] || null;
+    }
+
+    function findOriginalVoice(languageCode) {
+      const normalizedLanguage = languageCode.toLowerCase();
+      const languageVoices = getLanguageVoices(languageCode);
+      if (normalizedLanguage === "bn-in" || normalizedLanguage === "bn-bd") {
+        return findBengaliVoice(languageCode);
+      }
+
+      const voices = window.speechSynthesis.getVoices();
+      const femaleVoice = languageVoices.find(function(voice) {
+        return /female|woman|heera|neerja|zira|samantha|shreya|nabanita|lekha|taniya|madhabi|purnima/i
+          .test(voice.name);
+      });
+
+      if (femaleVoice) {
+        return femaleVoice;
+      }
+
+      return languageVoices[0] || voices[0] || null;
+    }
+
+    function waitForOriginalVoice(languageCode, callback) {
+      waitForVoice(languageCode, findOriginalVoice, callback);
+    }
+
+    function listenToOriginal() {
+      const text = sourceText.value;
+      if (!text.trim()) {
+        setResultStatus("There is no original text to listen to.", true);
+        return;
+      }
+
+      if (
+        !window.speechSynthesis ||
+        typeof window.SpeechSynthesisUtterance === "undefined"
+      ) {
+        setResultStatus(
+          "Speech synthesis is unavailable in this browser.",
+          true
+        );
+        return;
+      }
+
+      const languageCode = containsBengali(text) ? "bn-IN" : "en-IN";
+
+      try {
+        window.speechSynthesis.cancel();
+      } catch (error) {
+        setResultStatus("Could not stop previous speech. Please try again.", true);
+        console.error("Previous speech could not be stopped:", error);
+        return;
+      }
+
+      waitForOriginalVoice(languageCode, function(voice) {
+        if (!voice && languageCode.startsWith("bn")) {
+          setResultStatus(
+            "No Bengali voice is available on this device. Enable or install a Bengali voice (bn-IN or bn-BD) in your device or browser settings, then try again.",
+            true
+          );
+          return;
+        }
+
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.lang = languageCode;
+        speech.rate = 0.9;
+        speech.pitch = 1.1;
+        if (voice) {
+          speech.voice = voice;
+        }
+
+        speech.onend = function() {
+          setResultStatus("Original text finished speaking.", false);
+        };
+        speech.onerror = function(event) {
+          setResultStatus(
+            "Speech synthesis failed. Please try again.",
+            true
+          );
+          console.error("Original text speech failed:", event);
+        };
+
+        try {
+          window.speechSynthesis.speak(speech);
+          setResultStatus("Speaking original text...", false);
+        } catch (error) {
+          setResultStatus(
+            "Speech synthesis failed. Please try again.",
+            true
+          );
+          console.error("Original text speech failed:", error);
+        }
+      });
+    }
+
+    function startListening() {
+      const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognition) {
+        setStatus(
+          "Voice input is not supported in this browser. Please type your text.",
+          true
+        );
+        return;
+      }
+
+      if (activeRecognition) {
+        activeRecognition.abort();
+      }
+
+      const recognition = new SpeechRecognition();
+      activeRecognition = recognition;
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.lang = selectedDirection === "bn-en"
+        ? "bn-BD"
+        : "en-IN";
+
+      micButton.disabled = true;
+      micButton.classList.add("listening");
+      micButton.textContent = "Listening...";
+      setStatus("Listening... Speak English or Bengali.", false);
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript.trim();
+        sourceText.value = transcript;
+        updateDetectedLanguage();
+        translateText();
+      };
+
+      recognition.onerror = function(event) {
+        const messages = {
+          "no-speech": "No speech detected. Please try again.",
+          "audio-capture": "No microphone was found. Check your microphone.",
+          "not-allowed": "Microphone permission was blocked. Allow access and try again.",
+          "network": "Voice recognition network error. Please try again.",
+          "service-not-allowed": "Voice input is unavailable in this browser."
+        };
+        setStatus(
+          messages[event.error] ||
+          "Voice input stopped. Please try again.",
+          true
+        );
+      };
+
+      recognition.onend = function() {
+        micButton.disabled = false;
+        micButton.classList.remove("listening");
+        micButton.textContent = "🎤 Speak";
+        if (activeRecognition === recognition) {
+          activeRecognition = null;
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (error) {
+        micButton.disabled = false;
+        micButton.classList.remove("listening");
+        micButton.textContent = "🎤 Speak";
+        setStatus("Could not start the microphone. Please try again.", true);
+        console.error("Voice input could not start:", error);
+      }
+    }
+
+    async function copyTranslation() {
+      const text = translatedText.textContent.trim();
+      if (!text || text === "Your translation will appear here." ||
+          text === "Translating..." ||
+          text === "Translation could not be completed.") {
+        setResultStatus("There is no translation to copy.", true);
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        setResultStatus("Translation copied.", false);
+      } catch (error) {
+        const temporaryTextArea = document.createElement("textarea");
+        temporaryTextArea.value = text;
+        temporaryTextArea.style.position = "fixed";
+        temporaryTextArea.style.opacity = "0";
+        document.body.appendChild(temporaryTextArea);
+        temporaryTextArea.select();
+
+        try {
+          document.execCommand("copy");
+          setResultStatus("Translation copied.", false);
+        } catch (copyError) {
+          setResultStatus("Copy failed. Select the translation and copy it manually.", true);
+          console.error("Copy failed:", copyError);
+        } finally {
+          document.body.removeChild(temporaryTextArea);
+        }
+      }
+    }
+
+    sourceText.addEventListener("input", function() {
+      updateDetectedLanguage();
+      scheduleTranslation();
+    });
+
+    function setTranslationDirection(directionValue) {
+      selectedDirection = directionValue;
+      const isEnglishToBengali = directionValue === "en-bn";
+      enBnButton.classList.toggle("active", isEnglishToBengali);
+      bnEnButton.classList.toggle("active", !isEnglishToBengali);
+      enBnButton.setAttribute("aria-pressed", isEnglishToBengali);
+      bnEnButton.setAttribute("aria-pressed", !isEnglishToBengali);
+      updateDetectedLanguage();
+      if (sourceText.value.trim()) {
+        translateText();
+      }
+    }
+
+    enBnButton.addEventListener("click", function() {
+      setTranslationDirection("en-bn");
+    });
+    bnEnButton.addEventListener("click", function() {
+      setTranslationDirection("bn-en");
+    });
+
+    micButton.addEventListener("click", startListening);
+    document.getElementById("listenOriginal").addEventListener(
+      "click",
+      listenToOriginal
+    );
+    document.getElementById("listenTranslation").addEventListener(
+      "click",
+      function() {
+        const translation = translatedText.textContent.trim();
+        if (
+          !translation ||
+          translation === "Your translation will appear here." ||
+          translation === "Translating..." ||
+          translation === "Translation could not be completed."
+        ) {
+          setResultStatus("There is no translation to listen to.", true);
+          return;
+        }
+
+        const languageCode = containsBengali(translation)
+          ? "bn-BD"
+          : "en-IN";
+        speakText(
+          translation,
+          languageCode
+        );
+      }
+    );
+    document.getElementById("copyButton").addEventListener(
+      "click",
+      copyTranslation
+    );
+    document.getElementById("clearButton").addEventListener(
+      "click",
+      function() {
+        if (requestController) {
+          requestController.abort();
+        }
+        window.clearTimeout(translationTimer);
+        sourceText.value = "";
+        setTranslationDirection("en-bn");
+        updateDetectedLanguage();
+        clearTranslation();
+        setStatus("Ready to translate.", false);
+        sourceText.focus();
+      }
+    );
+  </script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpeakLume AI | Login</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: #080d20;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 430px;
+  background: #111a35;
+  border: 1px solid #293b70;
+  border-radius: 22px;
+  padding: 35px;
+  box-shadow: 0 0 50px #1746a044;
+}
+
+.logo {
+  text-align: center;
+  font-size: 30px;
+  font-weight: bold;
+  color: #65c9ff;
+  margin-bottom: 10px;
+}
+
+.logo span {
+  color: #a78bfa;
+}
+
+.tagline {
+  text-align: center;
+  color: #aab6d4;
+  font-size: 13px;
+  margin-bottom: 30px;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #aab6d4;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.tabs {
+  display: flex;
+  background: #080f25;
+  border-radius: 10px;
+  padding: 5px;
+  margin-bottom: 25px;
+}
+
+.tabs button {
+  width: 50%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #b9c5df;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.tabs button.active {
+  background: linear-gradient(90deg,#168bea,#8655e9);
+  color: white;
+}
+
+label {
+  display: block;
+  margin: 15px 0 8px;
+  font-size: 14px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #35466f;
+  border-radius: 9px;
+  background: #091329;
+  color: white;
+  outline: none;
+}
+
+input:focus {
+  border-color: #55b9ff;
+}
+
+.submit {
+  width: 100%;
+  padding: 15px;
+  margin-top: 25px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(90deg,#168bea,#8655e9);
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.submit:hover {
+  opacity: 0.9;
+}
+
+.footer {
+  text-align: center;
+  color: #8292b5;
+  font-size: 12px;
+  margin-top: 25px;
+}
+
+.hidden {
+  display: none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">SpeakLume <span>AI</span></div>
+
+  <div class="tagline">
+    The Future of English Learning.
+  </div>
+
+  <h2 id="heading">Welcome Back!</h2>
+
+  <p class="subtitle" id="description">
+    Continue your English learning journey.
+  </p>
+
+  <div class="tabs">
+    <button id="loginTab" class="active"
+      onclick="showLogin()">Login</button>
+
+    <button id="signupTab"
+      onclick="showSignup()">Sign Up</button>
+  </div>
+
+  <form id="loginForm">
+    <label>Email Address</label>
+    <input id="loginEmail" type="email" placeholder="Enter your email" required>
+
+    <label>Password</label>
+    <input id="loginPassword" type="password" placeholder="Enter your password" required>
+
+    <button class="submit" type="submit">Login</button>
+  </form>
+
+  <form id="signupForm" class="hidden">
+    <label>Full Name</label>
+    <input id="loginPassword" type="password" placeholder="Enter your password" required>
+
+    <label>Email Address</label>
+    <input id="signupEmail" type="email" placeholder="Enter your email" required>
+
+    <label>Password</label>
+    <input id="signupPassword" type="password" placeholder="Create a password" required>
+
+    <button class="submit" type="submit">Create Account</button>
+  </form>
+
+  <div class="footer">
+    © 2026 SpeakLume AI. All rights reserved.
+  </div>
+
+</div>
+
+<script>
+const loginForm = document.getElementById("loginForm");
+const signupForm = document.getElementById("signupForm");
+const loginTab = document.getElementById("loginTab");
+const signupTab = document.getElementById("signupTab");
+
+function showLogin() {
+  loginForm.classList.remove("hidden");
+  signupForm.classList.add("hidden");
+  loginTab.classList.add("active");
+  signupTab.classList.remove("active");
+
+  document.getElementById("heading").textContent = "Welcome Back!";
+  document.getElementById("description").textContent =
+    "Continue your English learning journey.";
+}
+
+function showSignup() {
+  signupForm.classList.remove("hidden");
+  loginForm.classList.add("hidden");
+  signupTab.classList.add("active");
+  loginTab.classList.remove("active");
+
+  document.getElementById("heading").textContent = "Create Account";
+  document.getElementById("description").textContent =
+    "Start your English learning journey today.";
+}
+
+
+</script>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+  import {
+  getAuth,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyAvEBlfNqCfygQHBOXMAvYmAddpWVhOQWo",
+    authDomain: "speaklume-ai.firebaseapp.com",
+    projectId: "speaklume-ai",
+    storageBucket: "speaklume-ai.firebasestorage.app",
+    messagingSenderId: "296124703268",
+    appId: "1:296124703268:web:25057601d38219aa9b2eb1"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  document.getElementById("loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    window.location.href = "../../dashboard.html";
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+document.getElementById("signupForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById("signupEmail").value;
+  const password = document.getElementById("signupPassword").value;
+
+  try {
+    await createUserWithEmailAndPassword(auth, email, password);
+    alert("Account created successfully!");
+    window.location.href = "../../dashboard.html";
+  } catch (error) {
+    alert(error.message);
+  }
+});
+</script>
+</body>
+</html>

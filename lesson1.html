@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpeakLume AI | Lesson 1</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #050b24, #102d75);
+      color: white;
+      padding: 30px 16px;
+    }
+    .container {
+      max-width: 750px;
+      margin: auto;
+    }
+    h1 { color: #35dcff; }
+    .card {
+      background: #123c91;
+      padding: 22px;
+      margin: 18px 0;
+      border-radius: 16px;
+    }
+    button {
+      background: linear-gradient(90deg, #00d9ed, #8d8cff);
+      border: 0;
+      padding: 12px 20px;
+      border-radius: 9px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 6px 4px 6px 0;
+    }
+    .answer {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #244d9c;
+      color: white;
+    }
+    .quiz-bengali {
+      color: #d8e7ff;
+      font-size: 13px;
+      line-height: 1.45;
+      margin: 6px 0 12px;
+    }
+    .medium-level-card .quiz-bengali,
+    .hard-level-card .quiz-bengali {
+      color: #ffffff;
+    }
+    .medium-level-card {
+      background: linear-gradient(135deg, #5724a7, #8f3dcc 55%, #ba5de8);
+      border: 1px solid #d19cff;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(98, 38, 155, 0.35);
+    }
+    .hard-level-card {
+      background: linear-gradient(135deg, #a84b05, #e97812 55%, #f4b33f);
+      border: 1px solid #ffd179;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(180, 92, 10, 0.35);
+    }
+    .medium-level-card h2,
+    .hard-level-card h2 {
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .medium-level-card .answer {
+      background: rgba(35, 15, 79, 0.78);
+      border: 1px solid rgba(225, 192, 255, 0.65);
+    }
+    .hard-level-card .answer {
+      background: rgba(83, 39, 7, 0.82);
+      border: 1px solid rgba(255, 219, 140, 0.72);
+    }
+    .medium-level-card .answer:focus-visible,
+    .hard-level-card .answer:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
+    }
+    #result { color: #54f5c5; font-weight: bold; }
+    .translation {
+    color: #aebbd0;
+    font-size: 14px;
+    margin-top: -8px;
+    margin-bottom: 12px;
+}
+    .speaking-practice {
+      border: 1px solid #35dcff;
+    }
+    .practice-intro {
+      color: #d8e7ff;
+    }
+    .practice-item {
+      background: #0d2f70;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .practice-target {
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+      margin-top: 0;
+    }
+    .practice-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .practice-actions button {
+      margin: 0;
+    }
+    .mic-button {
+      min-width: 130px;
+    }
+    .mic-button.listening {
+      background: linear-gradient(90deg, #ff5f78, #ff9d68);
+      animation: listeningPulse 1s infinite alternate;
+    }
+    .retry-button {
+      background: transparent;
+      border: 2px solid #35dcff;
+      color: #ffffff;
+    }
+    .speech-status {
+      color: #d8e7ff;
+      min-height: 20px;
+    }
+    .recognized-label {
+      color: #aebbd0;
+      margin-bottom: 4px;
+    }
+    .recognized-text {
+      color: #ffffff;
+      font-weight: bold;
+    }
+    .speech-feedback {
+      font-weight: bold;
+      min-height: 20px;
+    }
+    .speech-feedback.correct {
+      color: #54f5c5;
+    }
+    .speech-feedback.try-again {
+      color: #ffd27a;
+    }
+    @keyframes listeningPulse {
+      from { box-shadow: 0 0 0 0 rgba(255, 95, 120, 0.55); }
+      to { box-shadow: 0 0 0 8px rgba(255, 95, 120, 0); }
+    }
+    @media (max-width: 480px) {
+      .practice-actions {
+        flex-direction: column;
+      }
+      .practice-actions button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>SpeakLume AI</h1>
+    <h2>Lesson 1: Introduce Yourself</h2>
+    <p>Beginner English Practice</p>
+
+    <section class="card">
+      <h3>Part 1: Learn These Sentences</h3>
+      <p>Hello! My name is Tania.</p>
+<p class="translation">হ্যালো! আমার নাম তানিয়া।</p>
+      <p class="translation">Bengali pronunciation: তানিয়া (তা-নি-য়া)</p>
+
+<p>I am from India.</p>
+<p class="translation">আমি ভারত থেকে এসেছি।</p>
+
+<p>I am learning English.</p>
+<p class="translation">আমি ইংরেজি শিখছি।</p>
+
+<p>Nice to meet you!</p>
+<p class="translation">আপনার সাথে পরিচিত হয়ে ভালো লাগলো!</p>
+      <button onclick="speak('Hello! My name is Tania. I am from India. I am learning English. Nice to meet you!')">
+        🔊 Listen
+      </button>
+    </section>
+
+    <section class="card speaking-practice" id="speakingPractice">
+      <h3>Speaking Practice</h3>
+      <p class="practice-intro">Listen to a sentence, tap the microphone, and say it in English.</p>
+
+      <div class="practice-item">
+        <p class="practice-target">Hello! My name is Tania.</p>
+        <div class="practice-actions">
+          <button type="button" onclick="speak('Hello! My name is Tania.')">🔊 Listen</button>
+          <button type="button" class="mic-button" id="micButton0" onclick="startSpeakingPractice(0)">🎤 Speak</button>
+          <button type="button" class="retry-button" id="retryButton0" onclick="retrySpeakingPractice(0)" hidden>Retry</button>
+        </div>
+        <p class="speech-status" id="speechStatus0" role="status" aria-live="polite">Tap Speak when you are ready.</p>
+        <p class="recognized-label">Recognized words:</p>
+        <p class="recognized-text" id="recognizedWords0">—</p>
+        <p class="speech-feedback" id="speechFeedback0" aria-live="polite"></p>
+      </div>
+
+      <div class="practice-item">
+        <p class="practice-target">I am from India.</p>
+        <div class="practice-actions">
+          <button type="button" onclick="speak('I am from India.')">🔊 Listen</button>
+          <button type="button" class="mic-button" id="micButton1" onclick="startSpeakingPractice(1)">🎤 Speak</button>
+          <button type="button" class="retry-button" id="retryButton1" onclick="retrySpeakingPractice(1)" hidden>Retry</button>
+        </div>
+        <p class="speech-status" id="speechStatus1" role="status" aria-live="polite">Tap Speak when you are ready.</p>
+        <p class="recognized-label">Recognized words:</p>
+        <p class="recognized-text" id="recognizedWords1">—</p>
+        <p class="speech-feedback" id="speechFeedback1" aria-live="polite"></p>
+      </div>
+
+      <div class="practice-item">
+        <p class="practice-target">I am learning English.</p>
+        <div class="practice-actions">
+          <button type="button" onclick="speak('I am learning English.')">🔊 Listen</button>
+          <button type="button" class="mic-button" id="micButton2" onclick="startSpeakingPractice(2)">🎤 Speak</button>
+          <button type="button" class="retry-button" id="retryButton2" onclick="retrySpeakingPractice(2)" hidden>Retry</button>
+        </div>
+        <p class="speech-status" id="speechStatus2" role="status" aria-live="polite">Tap Speak when you are ready.</p>
+        <p class="recognized-label">Recognized words:</p>
+        <p class="recognized-text" id="recognizedWords2">—</p>
+        <p class="speech-feedback" id="speechFeedback2" aria-live="polite"></p>
+      </div>
+
+      <div class="practice-item">
+        <p class="practice-target">Nice to meet you!</p>
+        <div class="practice-actions">
+          <button type="button" onclick="speak('Nice to meet you!')">🔊 Listen</button>
+          <button type="button" class="mic-button" id="micButton3" onclick="startSpeakingPractice(3)">🎤 Speak</button>
+          <button type="button" class="retry-button" id="retryButton3" onclick="retrySpeakingPractice(3)" hidden>Retry</button>
+        </div>
+        <p class="speech-status" id="speechStatus3" role="status" aria-live="polite">Tap Speak when you are ready.</p>
+        <p class="recognized-label">Recognized words:</p>
+        <p class="recognized-text" id="recognizedWords3">—</p>
+        <p class="speech-feedback" id="speechFeedback3" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Part 2: Your Turn</h3>
+      <p>What does "Nice to meet you" mean?</p>
+      <p class="quiz-bengali">“Nice to meet you” এর অর্থ কী?</p>
+      <button class="answer" onclick="check(false)">A. আবার দেখা হবে</button>
+      <button class="answer" onclick="check(true)">B. আপনার সাথে পরিচিত হয়ে ভালো লাগলো</button>
+      <button class="answer" onclick="check(false)">C. শুভ সকাল</button>
+      <p id="result"></p>
+      <p id="score">Score: 0 / 1</p>
+    </section>
+    <section class="card">
+    <h3>Question 2</h3>
+    <p>What does "Thank you" mean?</p>
+    <p class="quiz-bengali">“Thank you” এর অর্থ কী?</p>
+    <button class="answer" onclick="check2(false)">A. সুপ্রভাত</button>
+    <button class="answer" onclick="check2(true)">B. ধন্যবাদ</button>
+    <button class="answer" onclick="check2(false)">C. বিদায়</button>
+    <p id="result2"></p>
+    <p id="score2">Score: 0 / 1</p>
+</section>
+  <section class="card">
+    <h3>Question 3</h3>
+    <p>What does "Good morning" mean?</p>
+    <p class="quiz-bengali">“Good morning” এর অর্থ কী?</p>
+    <button class="answer" onclick="check3(true)">A. সুপ্রভাত</button>
+    <button class="answer" onclick="check3(false)">B. শুভ রাত্রি</button>
+    <button class="answer" onclick="check3(false)">C. ধন্যবাদ</button>
+    <p id="result3"></p>
+    <p id="score3">Score: 0 / 1</p>
+</section>
+<section class="card">
+    <h3>Question 4</h3>
+    <p>What does "How are you?" mean?</p>
+    <p class="quiz-bengali">“How are you?” এর অর্থ কী?</p>
+    <button class="answer" onclick="check4(false)">A. তোমার নাম কী?</button>
+    <button class="answer" onclick="check4(true)">B. তুমি কেমন আছো?</button>
+    <button class="answer" onclick="check4(false)">C. তুমি কোথায় থাকো?</button>
+    <p id="result4"></p>
+    <p id="score4">Score: 0 / 1</p>
+</section>
+<section class="card">
+    <h3>Question 5</h3>
+    <p>What does "Good night" mean?</p>
+    <p class="quiz-bengali">“Good night” এর অর্থ কী?</p>
+    <button class="answer" onclick="check5(true)">A. শুভ রাত্রি</button>
+    <button class="answer" onclick="check5(false)">B. সুপ্রভাত</button>
+    <button class="answer" onclick="check5(false)">C. ধন্যবাদ</button>
+    <p id="result5"></p>
+    <p id="score5">Score: 0 / 1</p>
+</section>
+     <section class="card medium-level-card">
+    <h2>Medium Level</h2>
+    <p>Test your Grammar, Vocabulary and Conversation Skills.</p>
+
+    <h3>Question 1: Grammar</h3>
+    <p>Choose the correct sentence.</p>
+    <p class="quiz-bengali">সঠিক বাক্যটি বেছে নিন।</p>
+    <button class="answer" onclick="checkMedium(0, false)">A. I am learning English since six months.</button>
+    <p class="quiz-bengali">আমি ছয় মাস থেকে ইংরেজি শিখছি।</p>
+    <button class="answer" onclick="checkMedium(0, true)">B. I have been learning English for six months.</button>
+    <p class="quiz-bengali">আমি ছয় মাস ধরে ইংরেজি শিখছি।</p>
+    <button class="answer" onclick="checkMedium(0, false)">C. I learn English since six months.</button>
+    <p class="quiz-bengali">আমি ছয় মাস থেকে ইংরেজি শিখি।</p>
+    <p id="mediumResult0"></p>
+
+    <h3>Question 2: Conversation Skills</h3>
+    <p>Someone asks: "Could you tell me a little about yourself?"</p>
+    <p class="quiz-bengali">কেউ জিজ্ঞেস করে: “আপনি নিজেকে একটু বলবেন?”</p>
+    <button class="answer" onclick="checkMedium(1, false)">A. Yes, I could tell you.</button>
+    <p class="quiz-bengali">হ্যাঁ, আমি আপনাকে বলতে পারি।</p>
+    <button class="answer" onclick="checkMedium(1, true)">B. Certainly. I'm from Kolkata, and I'm improving my English.</button>
+    <p class="quiz-bengali">অবশ্যই। আমি কলকাতার এবং আমার ইংরেজি উন্নত করছি।</p>
+    <button class="answer" onclick="checkMedium(1, false)">C. I am fine, thank you.</button>
+    <p class="quiz-bengali">আমি ভালো আছি, ধন্যবাদ।</p>
+    <p id="mediumResult1"></p>
+
+    <h3>Question 3: Vocabulary</h3>
+    <p>What does "I am originally from Kolkata" mean?</p>
+    <p class="quiz-bengali">“I am originally from Kolkata” এর অর্থ কী?</p>
+    <button class="answer" onclick="checkMedium(2, false)">A. I currently work in Kolkata.</button>
+    <p class="quiz-bengali">আমি বর্তমানে কলকাতায় কাজ করি।</p>
+    <button class="answer" onclick="checkMedium(2, true)">B. My hometown is Kolkata.</button>
+    <p class="quiz-bengali">আমার নিজ শহর হলো কলকাতা।</p>
+    <button class="answer" onclick="checkMedium(2, false)">C. I want to visit Kolkata.</button>
+    <p class="quiz-bengali">আমি কলকাতা দেখতে চাই।</p>
+    <p id="mediumResult2"></p>
+
+    <h3>Question 4: Polite English</h3>
+    <p>Which is the most polite way to ask someone to repeat something?</p>
+    <p class="quiz-bengali">কেউ কিছু আবার বলতে বলার সবচেয়ে বিনয়ী উপায় কোনটি?</p>
+    <button class="answer" onclick="checkMedium(3, false)">A. Say it again!</button>
+    <p class="quiz-bengali">আবার বলুন!</p>
+    <button class="answer" onclick="checkMedium(3, false)">B. What?</button>
+    <p class="quiz-bengali">কী?</p>
+    <button class="answer" onclick="checkMedium(3, true)">C. Would you mind repeating that, please?</button>
+    <p class="quiz-bengali">আপনি কি দয়া করে সেটা আবার বলবেন?</p>
+    <p id="mediumResult3"></p>
+
+    <h3>Question 5: Sentence Formation</h3>
+    <p>Although I feel nervous, I ______ speaking English every day.</p>
+    <p class="quiz-bengali">যদিও আমি উদ্বিগ্ন বোধ করি, আমি প্রতিদিন ইংরেজি ______।</p>
+    <button class="answer" onclick="checkMedium(4, true)">A. keep practicing</button>
+    <p class="quiz-bengali">অনুশীলন চালিয়ে যেতে</p>
+    <button class="answer" onclick="checkMedium(4, false)">B. keeps practice</button>
+    <p class="quiz-bengali">অনুশীলন চালিয়ে যায়</p>
+    <button class="answer" onclick="checkMedium(4, false)">C. keeping practiced</button>
+    <p class="quiz-bengali">অনুশীলন করে রাখা</p>
+    <p id="mediumResult4"></p>
+
+    <h3 id="mediumTotal">Medium Score: 0 / 5</h3>
+    <p id="mediumFeedback">Complete the quiz to see your performance report.</p>
+</section>
+<section class="card hard-level-card">
+    <h2>Hard Level — Advanced English</h2>
+
+    <h3>Question 1: Advanced Grammar</h3>
+    <p>By the time we arrived, the meeting _____.</p>
+    <p class="quiz-bengali">আমরা পৌঁছানোর সময়, সভাটি _____।</p>
+    <button class="answer" onclick="checkHard(0, false)">A. has already started</button>
+    <p class="quiz-bengali">ইতিমধ্যে শুরু হয়ে গেছে</p>
+    <button class="answer" onclick="checkHard(0, true)">B. had already started</button>
+    <p class="quiz-bengali">ইতিমধ্যে শুরু হয়ে গিয়েছিল</p>
+    <button class="answer" onclick="checkHard(0, false)">C. was already start</button>
+    <p class="quiz-bengali">ইতিমধ্যে শুরু হয়ে ছিল</p>
+    <p id="hardResult0"></p>
+
+    <h3>Question 2: Idioms</h3>
+    <p>What does "to get cold feet" mean?</p>
+    <p class="quiz-bengali">“to get cold feet” এর অর্থ কী?</p>
+    <button class="answer" onclick="checkHard(1, false)">A. To feel physically cold</button>
+    <p class="quiz-bengali">শারীরিকভাবে ঠান্ডা লাগা</p>
+    <button class="answer" onclick="checkHard(1, true)">B. To become nervous before doing something</button>
+    <p class="quiz-bengali">কিছু করার আগে নার্ভাস বা উদ্বিগ্ন হয়ে যাওয়া</p>
+    <button class="answer" onclick="checkHard(1, false)">C. To walk slowly</button>
+    <p class="quiz-bengali">ধীরে ধীরে হাঁটা</p>
+    <p id="hardResult1"></p>
+
+    <h3>Question 3: Conditionals</h3>
+    <p>If I had known about the opportunity, I _____ for it.</p>
+    <p class="quiz-bengali">যদি আমি সুযোগটা সম্পর্কে জানতাম, আমি _____।</p>
+    <button class="answer" onclick="checkHard(2, false)">A. will apply</button>
+    <p class="quiz-bengali">আবেদন করব</p>
+    <button class="answer" onclick="checkHard(2, false)">B. would apply</button>
+    <p class="quiz-bengali">আবেদন করতাম</p>
+    <button class="answer" onclick="checkHard(2, true)">C. would have applied</button>
+    <p class="quiz-bengali">আবেদন করতাম</p>
+    <p id="hardResult2"></p>
+
+    <h3>Question 4: Reported Speech</h3>
+    <p>She said, "I have completed my assignment." Choose the correct reported form.</p>
+    <p class="quiz-bengali">তিনি বললেন, “I have completed my assignment.” সঠিক প্রত্যক্ষ-বচন রূপটি বেছে নিন।</p>
+    <button class="answer" onclick="checkHard(3, true)">A. She said that she had completed her assignment.</button>
+    <p class="quiz-bengali">তিনি বললেন যে তিনি তার অ্যাসাইনমেন্ট সম্পন্ন করেছিলেন।</p>
+    <button class="answer" onclick="checkHard(3, false)">B. She said that I have completed my assignment.</button>
+    <p class="quiz-bengali">তিনি বললেন যে আমি আমার অ্যাসাইনমেন্ট সম্পন্ন করেছি।</p>
+    <button class="answer" onclick="checkHard(3, false)">C. She says that she completed my assignment.</button>
+    <p class="quiz-bengali">তিনি বলেন যে তিনি আমার অ্যাসাইনমেন্ট সম্পন্ন করেছেন।</p>
+    <p id="hardResult3"></p>
+
+    <h3>Question 5: Vocabulary</h3>
+    <p>Choose the closest meaning of "meticulous".</p>
+    <p class="quiz-bengali">“meticulous” শব্দের সবচেয়ে কাছের অর্থ বেছে নিন।</p>
+    <button class="answer" onclick="checkHard(4, false)">A. Careless</button>
+    <p class="quiz-bengali">অযত্নশীল</p>
+    <button class="answer" onclick="checkHard(4, true)">B. Extremely careful and precise</button>
+    <p class="quiz-bengali">অত্যন্ত যত্নশীল ও নির্ভুল</p>
+    <button class="answer" onclick="checkHard(4, false)">C. Easily confused</button>
+    <p class="quiz-bengali">সহজে বিভ্রান্ত হয়ে যাওয়া</p>
+    <p id="hardResult4"></p>
+
+    <h3 id="hardTotal">Hard Score: 0 / 5</h3>
+    <p id="hardFeedback">Complete all questions to see your performance.</p>
+</section>
+<button onclick="location.href='lessons.html'">Back to Lessons</button>
+    <button onclick="location.href='dashboard.html'">Dashboard</button>
+  </main>
+
+  <script src="progress.js"></script>
+  <script>
+    function findMicrosoftHeera() {
+    return window.speechSynthesis.getVoices().find(voice =>
+        voice.name.includes("Microsoft Heera") &&
+        voice.lang === "en-IN"
+    );
+}
+
+function speak(text) {
+    const speech = new SpeechSynthesisUtterance(text);
+    const femaleVoice = findMicrosoftHeera();
+
+    if (femaleVoice) {
+        speakWithHeera(speech, femaleVoice);
+        return;
+    }
+
+    let warningTimer = null;
+    let hasCompleted = false;
+    const showUnavailableWarning = function() {
+        if (hasCompleted) {
+            return;
+        }
+        hasCompleted = true;
+        if (warningTimer) {
+            window.clearTimeout(warningTimer);
+        }
+        alert("Microsoft Heera voice is not available.");
+    };
+    const retryVoiceLoading = function() {
+        if (hasCompleted) {
+            return;
+        }
+        const retriedVoice = findMicrosoftHeera();
+        if (retriedVoice) {
+            hasCompleted = true;
+            speakWithHeera(speech, retriedVoice);
+        } else if (!warningTimer) {
+            warningTimer = window.setTimeout(
+                showUnavailableWarning,
+                1500
+            );
+        }
+    };
+
+    window.speechSynthesis.addEventListener(
+        "voiceschanged",
+        retryVoiceLoading,
+        { once: true }
+    );
+
+    window.setTimeout(retryVoiceLoading, 1500);
+}
+
+function speakWithHeera(speech, voice) {
+    speech.voice = voice;
+    speech.lang = "en-IN";
+    speech.rate = 0.9;
+    speech.pitch = 1.15;
+    window.speechSynthesis.speak(speech);
+}
+
+const speakingTargets = [
+    "Hello! My name is Tania.",
+    "I am from India.",
+    "I am learning English.",
+    "Nice to meet you too"
+];
+let activeRecognition = null;
+
+function normalizeSpeech(text) {
+    return text
+        .toLowerCase()
+        .replace(/[.,!?;:]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function getSpeechComparison(recognizedText, targetText) {
+    const recognizedWords =
+        normalizeSpeech(recognizedText).split(" ");
+
+    const targetWords =
+        normalizeSpeech(targetText).split(" ");
+
+    const equivalent = (spoken, expected) => {
+        if (expected === "too" &&
+            ["to", "two", "too"].includes(spoken)) {
+            return true;
+        }
+        return spoken === expected;
+    };
+
+    const matchedWords = targetWords.filter(
+        (word, index) =>
+            equivalent(recognizedWords[index] || "", word)
+    ).length;
+
+    if (
+        recognizedWords.length === targetWords.length &&
+        targetWords.every((word, index) =>
+            equivalent(recognizedWords[index] || "", word)
+        )
+    ) {
+        return {
+            correct: true,
+            message: "Excellent! You said the sentence correctly."
+        };
+    }
+
+    return {
+        correct: false,
+        message: "Good attempt. You matched " +
+            matchedWords + " of " +
+            targetWords.length +
+            " words. Listen and try again."
+    };
+}
+
+function setRecognitionControls(index, isListening) {
+    const micButton = document.getElementById("micButton" + index);
+    micButton.disabled = isListening;
+    micButton.classList.toggle("listening", isListening);
+    micButton.textContent = isListening ? "Listening..." : "🎤 Speak";
+}
+
+function showRecognitionError(index, errorCode) {
+    const status = document.getElementById("speechStatus" + index);
+    const feedback = document.getElementById("speechFeedback" + index);
+    const retryButton = document.getElementById("retryButton" + index);
+
+    const errorMessages = {
+        "no-speech": "No speech detected. Please speak clearly and try again.",
+        "audio-capture": "No microphone was found. Check your microphone and retry.",
+        "not-allowed": "Microphone access was blocked. Allow access in your browser and retry.",
+        "network": "A network error interrupted speech recognition. Please retry.",
+        "aborted": "Listening was stopped. Tap Retry to try again.",
+        "service-not-allowed": "Speech recognition is unavailable in this browser. Try another browser."
+    };
+
+    status.textContent = errorMessages[errorCode] || "Speech recognition stopped. Please retry.";
+    feedback.textContent = "";
+    feedback.className = "speech-feedback try-again";
+    retryButton.hidden = false;
+}
+
+function startSpeakingPractice(index) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const status = document.getElementById("speechStatus" + index);
+    const recognizedWords = document.getElementById("recognizedWords" + index);
+    const feedback = document.getElementById("speechFeedback" + index);
+    const retryButton = document.getElementById("retryButton" + index);
+
+    if (!SpeechRecognition) {
+        status.textContent = "Speech recognition is not supported in this browser.";
+        feedback.textContent = "Please use a browser with Speech Recognition support.";
+        feedback.className = "speech-feedback try-again";
+        retryButton.hidden = false;
+        return;
+    }
+
+    if (activeRecognition) {
+        activeRecognition.abort();
+    }
+
+    const recognition = new SpeechRecognition();
+    activeRecognition = recognition;
+    recognition.lang = "en-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    let hasOutcome = false;
+    recognizedWords.textContent = "—";
+    feedback.textContent = "";
+    feedback.className = "speech-feedback";
+    retryButton.hidden = true;
+    setRecognitionControls(index, true);
+
+    recognition.onstart = function() {
+        status.textContent = "Listening... Speak the displayed sentence.";
+    };
+
+    recognition.onresult = function(event) {
+        hasOutcome = true;
+        const transcript = event.results[0][0].transcript.trim();
+        const comparison = getSpeechComparison(transcript, speakingTargets[index]);
+
+        recognizedWords.textContent = transcript;
+        feedback.textContent = comparison.message;
+        feedback.className = comparison.correct ?
+            "speech-feedback correct" : "speech-feedback try-again";
+        status.textContent = comparison.correct ?
+            "Great pronunciation!" : "Review the recognized words below.";
+        retryButton.hidden = false;
+    };
+
+    recognition.onnomatch = function() {
+        hasOutcome = true;
+        status.textContent = "No clear words were recognized. Please try again.";
+        feedback.textContent = "";
+        retryButton.hidden = false;
+    };
+
+    recognition.onerror = function(event) {
+        hasOutcome = true;
+        showRecognitionError(index, event.error);
+    };
+
+    recognition.onend = function() {
+        setRecognitionControls(index, false);
+        if (activeRecognition === recognition) {
+            activeRecognition = null;
+        }
+        if (!hasOutcome) {
+            status.textContent = "No speech was captured. Tap Retry to try again.";
+            retryButton.hidden = false;
+        }
+    };
+
+    try {
+        recognition.start();
+    } catch (error) {
+        if (activeRecognition === recognition) {
+            activeRecognition = null;
+        }
+        setRecognitionControls(index, false);
+        status.textContent = "Could not start the microphone. Please retry.";
+        feedback.textContent = error.message;
+        feedback.className = "speech-feedback try-again";
+        retryButton.hidden = false;
+        console.error("Speech recognition could not start:", error);
+    }
+}
+
+function retrySpeakingPractice(index) {
+    startSpeakingPractice(index);
+}
+
+    let score = 0;
+
+function check(correct) {
+    if (correct) score = 1;
+    basicAttempted[0] = true;
+
+    document.getElementById("result").textContent =
+        correct ? "Correct! Excellent work!" : "Not quite. Try again!";
+
+    document.getElementById("score").textContent =
+        "Score: " + score + " / 1";
+    saveBasicQuizScore();
+}
+let score2 = 0;
+
+function check2(correct) {
+    if (correct) score2 = 1;
+    basicAttempted[1] = true;
+
+    document.getElementById("result2").textContent =
+        correct ? "Correct! Excellent work!" : "Not quite. Try again!";
+
+    document.getElementById("score2").textContent =
+        "Score: " + score2 + " / 1";
+    saveBasicQuizScore();
+}
+let score3 = 0;
+
+function check3(correct) {
+    if (correct) score3 = 1;
+    basicAttempted[2] = true;
+
+    document.getElementById("result3").textContent =
+        correct ? "Correct! Excellent work!" : "Not quite. Try again!";
+
+    document.getElementById("score3").textContent =
+        "Score: " + score3 + " / 1";
+    saveBasicQuizScore();
+}
+let score4 = 0;
+
+function check4(correct) {
+    if (correct) score4 = 1;
+    basicAttempted[3] = true;
+
+    document.getElementById("result4").textContent =
+        correct ? "Correct! Excellent work!" : "Not quite. Try again!";
+
+    document.getElementById("score4").textContent =
+        "Score: " + score4 + " / 1";
+    saveBasicQuizScore();
+}
+let score5 = 0;
+
+function check5(correct) {
+    if (correct) score5 = 1;
+    basicAttempted[4] = true;
+
+    document.getElementById("result5").textContent =
+        correct ? "Correct! Excellent work!" : "Not quite. Try again!";
+
+    document.getElementById("score5").textContent =
+        "Score: " + score5 + " / 1";
+    saveBasicQuizScore();
+}
+let basicAttempted = [false, false, false, false, false];
+
+function saveBasicQuizScore() {
+    if (!basicAttempted.every(Boolean)) {
+        return;
+    }
+
+    const basicScore = [score, score2, score3, score4, score5]
+        .filter(value => value === 1).length;
+
+    SpeakLumeProgress.saveLessonScore(
+        "lesson1",
+        "basic",
+        basicScore,
+        5,
+        basicAttempted.every(Boolean)
+    );
+}
+let mediumAnswers = [false, false, false, false, false];
+let mediumAttempted = [false, false, false, false, false];
+
+function checkMedium(index, correct) {
+    mediumAnswers[index] = correct;
+    mediumAttempted[index] = true;
+    const explanations = [
+        "Correct answer: B. We use 'have been learning' for an action that started in the past and continues now. 'For six months' shows duration.",
+        "Correct answer: B. This is a natural and relevant response when someone asks you to introduce yourself.",
+        "Correct answer: B. 'Originally from' means the place where you come from or your hometown.",
+        "Correct answer: C. 'Would you mind...?' is a polite way to make a request.",
+        "Correct answer: A. After 'keep', we use a verb ending in -ing: keep practicing."
+    ];
+
+    document.getElementById("mediumResult" + index).textContent =
+        (correct ? "Correct! " : "Not quite. ") + explanations[index];
+
+    let total = mediumAnswers.filter(answer => answer).length;
+
+    document.getElementById("mediumTotal").textContent =
+        "Medium Score: " + total + " / 5";
+    if (mediumAttempted.every(Boolean)) {
+        SpeakLumeProgress.saveLessonScore(
+            "lesson1",
+            "medium",
+            total,
+            5,
+            true
+        );
+    }
+        if (mediumAttempted.every(Boolean)) {
+    let feedback = "";
+
+    if (total === 5) feedback = "Excellent! Outstanding performance!";
+    else if (total === 4) feedback = "Very Good! You have strong English skills.";
+    else if (total === 3) feedback = "Good Progress! Keep practicing.";
+    else feedback = "More Practice Needed. Review the explanations and try again.";
+
+    document.getElementById("mediumFeedback").textContent = feedback;
+}
+}
+let hardAnswers = [false, false, false, false, false];
+let hardAttempted = [false, false, false, false, false];
+
+function checkHard(index, correct) {
+    hardAnswers[index] = correct;
+    hardAttempted[index] = true;
+
+    const explanations = [
+        "Correct answer: B. Past perfect describes an action completed before another past event.",
+        "Correct answer: B. 'Get cold feet' means becoming nervous or losing confidence before doing something.",
+        "Correct answer: C. This is a third conditional, describing an unreal past situation.",
+        "Correct answer: A. In reported speech, 'have completed' changes to 'had completed'.",
+        "Correct answer: B. 'Meticulous' means extremely careful and precise."
+    ];
+
+    document.getElementById("hardResult" + index).textContent =
+        (correct ? "Correct! " : "Not quite. ") + explanations[index];
+
+    const total = hardAnswers.filter(answer => answer).length;
+
+    document.getElementById("hardTotal").textContent =
+        "Hard Score: " + total + " / 5";
+    if (hardAttempted.every(Boolean)) {
+        SpeakLumeProgress.saveLessonScore(
+            "lesson1",
+            "hard",
+            total,
+            5,
+            true
+        );
+    }
+
+    if (hardAttempted.every(Boolean)) {
+        let feedback = "";
+
+        if (total === 5) feedback = "Outstanding! Excellent command of advanced English.";
+        else if (total >= 4) feedback = "Very good! You are developing strong English skills.";
+        else if (total >= 3) feedback = "Good effort! Review the explanations and keep practising.";
+        else feedback = "Keep practising. Review each explanation and try again.";
+
+        document.getElementById("hardFeedback").textContent = feedback;
+    }
+}
+  </script>
+</body>
+</html> *

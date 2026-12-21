@@ -1,0 +1,2886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpeakLume AI | Daily English Practice</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #070d24, #102d75);
+      color: #ffffff;
+      padding: 28px 16px;
+    }
+    .container { max-width: 920px; margin: auto; }
+    header { margin-bottom: 22px; }
+    h1 { color: #35dcff; margin: 0 0 8px; }
+    h2, h3 { margin-top: 0; }
+    .subtitle {
+      color: #c7d6ef;
+      line-height: 1.55;
+      margin: 0;
+    }
+    .notice {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(255, 210, 122, 0.12);
+      border: 1px solid rgba(255, 210, 122, 0.55);
+      color: #ffe5ad;
+      line-height: 1.5;
+    }
+    .card {
+      background: #123c91;
+      border: 1px solid rgba(53, 220, 255, 0.38);
+      border-radius: 16px;
+      padding: 24px;
+      margin: 18px 0;
+    }
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 16px 0 22px;
+    }
+    .choice {
+      border: 2px solid transparent;
+      border-radius: 12px;
+      background: #0d2f70;
+      color: #ffffff;
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      min-height: 112px;
+    }
+    .choice strong { display: block; font-size: 18px; margin-bottom: 8px; }
+    .choice span { color: #c7d6ef; line-height: 1.4; }
+    .choice.active {
+      border-color: #35dcff;
+      background: #164aa8;
+      box-shadow: 0 0 0 3px rgba(53, 220, 255, 0.18);
+    }
+    .difficulty-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0 22px;
+    }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 12px 18px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #07102c;
+      background: linear-gradient(90deg, #00d9ed, #8d8cff);
+    }
+    button:hover { filter: brightness(1.08); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    .difficulty {
+      background: #0d2f70;
+      color: #ffffff;
+      border: 2px solid #35dcff;
+    }
+    .difficulty.active {
+      background: #35dcff;
+      color: #07102c;
+    }
+    .primary { min-width: 190px; }
+    .secondary {
+      background: transparent;
+      color: #ffffff;
+      border: 2px solid #35dcff;
+    }
+    .mic-button.listening {
+      background: linear-gradient(90deg, #ff5f78, #ff9d68);
+      animation: pulse 1s infinite alternate;
+    }
+    .character {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: #0d2f70;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .character-avatar {
+      width: 54px;
+      height: 54px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #35dcff, #8d8cff);
+      color: #07102c;
+      font-size: 26px;
+    }
+    .question-text {
+      font-size: 21px;
+      line-height: 1.5;
+      margin: 0 0 8px;
+    }
+    .bengali {
+      color: #54f5c5;
+      line-height: 1.55;
+      margin: 0;
+    }
+    .bengali-text {
+      font-family: "Noto Sans Bengali", "Nirmala UI", Arial, sans-serif;
+      line-height: 1.75;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: #c7d6ef;
+      margin-bottom: 8px;
+    }
+    .progress-track {
+      height: 12px;
+      background: #0d2f70;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #00d9ed, #8d8cff);
+      transition: width 0.25s ease;
+    }
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .status {
+      min-height: 24px;
+      margin: 14px 0 0;
+      color: #d8e7ff;
+      line-height: 1.5;
+    }
+    .status.error { color: #ffd27a; font-weight: bold; }
+    .recognized-box {
+      background: #0d2f70;
+      border: 1px solid rgba(53, 220, 255, 0.45);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 18px;
+    }
+    .recognized-box p { margin: 6px 0 0; font-size: 19px; line-height: 1.5; }
+    .feedback-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .feedback-item {
+      background: #0d2f70;
+      border-radius: 12px;
+      padding: 14px;
+      line-height: 1.5;
+    }
+    .feedback-item strong { color: #35dcff; }
+    .score-circle {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 10px auto 22px;
+      background: conic-gradient(#35dcff var(--score), #0d2f70 0);
+      position: relative;
+    }
+    .score-circle::before {
+      content: "";
+      position: absolute;
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: #123c91;
+    }
+    .score-circle strong {
+      z-index: 1;
+      font-size: 34px;
+      color: #ffffff;
+    }
+    .report-list { line-height: 1.7; }
+    .back-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    [hidden] { display: none !important; }
+    @keyframes pulse {
+      from { box-shadow: 0 0 0 0 rgba(255, 95, 120, 0.55); }
+      to { box-shadow: 0 0 0 8px rgba(255, 95, 120, 0); }
+    }
+    @media (max-width: 600px) {
+      body { padding: 18px 12px; }
+      .card { padding: 18px; }
+      .setup-grid { grid-template-columns: 1fr; }
+      .choice { min-height: auto; }
+      .character { flex-direction: column; }
+      .button-row button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Practice English Daily</h1>
+      <p class="subtitle">Choose a real-life situation, listen to the character, and answer in English using your microphone.</p>
+      <p class="notice"><strong>Practice note:</strong> This page uses the public MyMemory Translation API for English ↔ Bengali translation. No private API key is used. If the service is unavailable, supported local translations are used with a clear fallback notice.</p>
+    </header>
+
+    <section class="card" id="setupSection">
+      <h2>1. Choose a scenario</h2>
+      <div class="setup-grid" id="scenarioChoices"></div>
+
+      <h2>2. Choose difficulty</h2>
+      <div class="difficulty-row" id="difficultyChoices">
+        <button type="button" class="difficulty active" data-level="basic" aria-pressed="true">Basic</button>
+        <button type="button" class="difficulty" data-level="medium" aria-pressed="false">Medium</button>
+        <button type="button" class="difficulty" data-level="hard" aria-pressed="false">Hard</button>
+      </div>
+
+      <button type="button" class="primary" id="startButton">Start Practice</button>
+      <p class="status" id="setupStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="practiceSection" hidden>
+      <div class="progress-label">
+        <span id="scenarioLabel"></span>
+        <span id="questionProgress"></span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="character">
+        <div class="character-avatar" aria-hidden="true">👤</div>
+        <div>
+          <h2 id="characterName">Practice Character</h2>
+          <p class="question-text" id="questionText"></p>
+          <p class="bengali" id="questionBengali"></p>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button type="button" id="listenQuestion">🔊 Listen to Question</button>
+        <button type="button" class="mic-button" id="answerButton">🎤 Answer in English</button>
+        <button type="button" class="mic-button" id="answerBengaliButton">🎤 Answer in Bengali</button>
+      </div>
+      <p class="status" id="practiceStatus" role="status" aria-live="polite">Tap Listen to hear the question.</p>
+
+      <div class="recognized-box" id="recognizedBox" hidden>
+        <div id="recognizedEnglishSection">
+          <strong>Your recognized English speech</strong>
+          <p id="recognizedText"></p>
+        </div>
+        <div id="bengaliAnswerSection" hidden>
+          <strong>Your Bengali Answer</strong>
+          <p class="bengali-text" id="bengaliAnswerText"></p>
+        </div>
+        <div id="englishTranslationSection" hidden>
+          <strong>English Translation</strong>
+          <p id="englishTranslationText"></p>
+        </div>
+      </div>
+
+      <div id="feedbackSection" hidden>
+        <div class="feedback-grid">
+          <div class="feedback-item">
+            <strong>Bengali meaning</strong>
+            <p id="meaningText"></p>
+          </div>
+          <div class="feedback-item">
+            <strong>Helpful English correction</strong>
+            <p id="correctionText"></p>
+          </div>
+          <div class="feedback-item">
+            <strong>Grammar & sentence formation</strong>
+            <p id="grammarText"></p>
+          </div>
+        </div>
+        <div class="button-row">
+          <button type="button" id="nextButton">Next Question</button>
+          <button type="button" class="secondary" id="retryTranslationButton" hidden>Retry Translation</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="reportSection" hidden>
+      <h2>Session Improvement Report</h2>
+      <div class="score-circle" id="scoreCircle" style="--score: 0%">
+        <strong id="scoreText">0%</strong>
+      </div>
+      <div class="report-list" id="reportText"></div>
+      <div class="button-row">
+        <button type="button" id="practiceAgain">Practice Again</button>
+        <button type="button" class="secondary" id="changeSetup">Change Scenario</button>
+      </div>
+    </section>
+
+    <a class="back-link" href="dashboard.html">← Back to Dashboard</a>
+  </main>
+
+  <script>
+    "use strict";
+
+    const scenarios = {
+      restaurant: {
+        name: "Restaurant",
+        icon: "🍽️",
+        description: "Order food and ask for help.",
+        character: "Waiter",
+        levels: {
+          basic: [
+            {
+              english: "Hello! What would you like to order?",
+              bengali: "হ্যালো! আপনি কি অর্ডার করতে চান?",
+              correction: "I would like a cup of tea, please.",
+              meaning: "আমি একটা কাপ চা চাই।",
+              keywords: ["tea"],
+              grammar: "Use “I would like…” for a polite request."
+            },
+            {
+              english: "Would you like something to eat?",
+              bengali: "আপনি কি কিছু খাবেন?",
+              correction: "Yes, I would like a sandwich.",
+              meaning: "হ্যাঁ, আমি একটি স্যান্ডউইচ চাই।",
+              keywords: ["sandwich"],
+              grammar: "Use “I would like…” and add the food name."
+            },
+            {
+              english: "How would you like to pay?",
+              bengali: "আপনি কিভাবে পেমেন্ট করবেন?",
+              correction: "I would like to pay by card.",
+              meaning: "আমি কার্ড দিয়ে পেমেন্ট করতে চাই।",
+              keywords: ["card", "pay"],
+              grammar: "The phrase “by card” describes the payment method."
+            }
+          ],
+          medium: [
+            {
+              english: "Could you tell me about today's special?",
+              bengali: "আপনি কি আজকের স্পেশাল খাবারটি সম্পর্কে বলতে পারেন?",
+              correction: "Today's special is chicken with rice.",
+              meaning: "আজকের স্পেশাল হলো ভাতের সঙ্গে চিকেন।",
+              keywords: ["special", "chicken", "rice"],
+              grammar: "Use “Today's special” for the dish offered today."
+            },
+            {
+              english: "Is anything spicy or vegetarian?",
+              bengali: "কোনো খাবার কি ঝাল বা নিরামিষ?",
+              correction: "The vegetable curry is vegetarian and not very spicy.",
+              meaning: "সবজির তরকারিটি নিরামিষ এবং খুব ঝাল নয়।",
+              keywords: ["vegetarian", "spicy"],
+              grammar: "Use “not very spicy” to make a polite description."
+            },
+            {
+              english: "Would you like the bill now?",
+              bengali: "আপনি কি এখন বিল চান?",
+              correction: "Yes, please bring the bill.",
+              meaning: "হ্যাঁ, দয়া করে বিলটি আনুন।",
+              keywords: ["bill", "bring"],
+              grammar: "“Please” makes a request polite."
+            }
+          ],
+          hard: [
+            {
+              english: "How can I make your meal more enjoyable?",
+              bengali: "আপনার খাবারটি আরও উপভোগ্য করতে আমি কী করতে পারি?",
+              correction: "Could you make it less spicy and serve it without onions?",
+              meaning: "আপনি কি এটি কম ঝাল করে এবং পেঁয়াজ ছাড়া দিতে পারেন?",
+              keywords: ["less spicy", "onions"],
+              grammar: "Use “Could you…” for a polite, specific request."
+            },
+            {
+              english: "There seems to be a problem with your order. How can I help?",
+              bengali: "আপনার অর্ডারে মনে হয় কোনো সমস্যা আছে। আমি কীভাবে সাহায্য করতে পারি?",
+              correction: "I ordered soup, but I received a salad.",
+              meaning: "আমি স্যুপ অর্ডার করেছিলাম, কিন্তু সালাদ পেয়েছি।",
+              keywords: ["ordered", "received"],
+              grammar: "Use past tense: “ordered” and “received.”"
+            },
+            {
+              english: "Would you prefer a replacement or a refund?",
+              bengali: "আপনি কি বদলে নতুন খাবার নেবেন নাকি টাকা ফেরত?",
+              correction: "I would prefer a replacement, please.",
+              meaning: "আমি দয়া করে বদলে নতুন খাবার নিতে চাই।",
+              keywords: ["replacement", "prefer"],
+              grammar: "“Would prefer” is a polite way to choose."
+            }
+          ]
+        }
+      },
+      interview: {
+        name: "Job Interview",
+        icon: "💼",
+        description: "Introduce yourself and discuss work.",
+        character: "Interviewer",
+        levels: {
+          basic: [
+            {
+              english: "Please tell me your name.",
+              bengali: "দয়া করে আপনার নাম বলুন।",
+              correction: "My name is Rahim.",
+              meaning: "আমার নাম রহিম।",
+              keywords: ["my name"],
+              grammar: "Use “My name is…” when introducing yourself."
+            },
+            {
+              english: "Why do you want this job?",
+              bengali: "আপনি কেন এই চাকরিটি চান?",
+              correction: "I want this job because I enjoy helping people.",
+              meaning: "আমি এই চাকরিটি চাই কারণ আমি মানুষকে সাহায্য করতে পছন্দ করি।",
+              keywords: ["because", "enjoy"],
+              grammar: "Use “because” to explain your reason."
+            },
+            {
+              english: "What are your strengths?",
+              bengali: "আপনার শক্তিশালী দিকগুলো কী?",
+              correction: "I am patient and a good team player.",
+              meaning: "আমি ধৈর্যশীল এবং ভালো দলগত কর্মী।",
+              keywords: ["patient", "team"],
+              grammar: "Use adjectives after “I am” to describe strengths."
+            }
+          ],
+          medium: [
+            {
+              english: "Describe a challenge you solved at work.",
+              bengali: "কাজে আপনি যে চ্যালেঞ্জ সমাধান করেছেন তা বলুন।",
+              correction: "I solved a scheduling problem by creating a clear plan.",
+              meaning: "আমি একটি পরিষ্কার পরিকল্পনা করে সময়সূচির সমস্যা সমাধান করেছি।",
+              keywords: ["solved", "problem"],
+              grammar: "Use past tense when describing an earlier event."
+            },
+            {
+              english: "How do you work with a team?",
+              bengali: "আপনি কিভাবে দলের সঙ্গে কাজ করেন?",
+              correction: "I listen to my team and share ideas clearly.",
+              meaning: "আমি আমার দলের কথা শুনি এবং স্পষ্টভাবে ধারণা বলি।",
+              keywords: ["listen", "share"],
+              grammar: "Use present tense for a regular work habit."
+            },
+            {
+              english: "Where do you see yourself in five years?",
+              bengali: "পাঁচ বছর পরে নিজেকে কোথায় দেখতে চান?",
+              correction: "I see myself growing into a leadership role.",
+              meaning: "আমি নিজেকে নেতৃত্বের ভূমিকায় উন্নত হতে দেখতে চাই।",
+              keywords: ["see myself", "leadership"],
+              grammar: "“I see myself…” introduces your future goal."
+            }
+          ],
+          hard: [
+            {
+              english: "What would you do if a team member missed an important deadline?",
+              bengali: "কোনো দল সদস্য গুরুত্বপূর্ণ সময়সীমা মিস করলে আপনি কী করবেন?",
+              correction: "I would speak with them privately and help create a recovery plan.",
+              meaning: "আমি ব্যক্তিগতভাবে কথা বলে পুনরুদ্ধারের পরিকল্পনা করতে সাহায্য করব।",
+              keywords: ["would", "help", "plan"],
+              grammar: "Use “would” for a hypothetical situation."
+            },
+            {
+              english: "How have your previous experiences prepared you for this role?",
+              bengali: "আপনার আগের অভিজ্ঞতা এই কাজের জন্য আপনাকে কীভাবে প্রস্তুত করেছে?",
+              correction: "My previous work has improved my communication and planning skills.",
+              meaning: "আগের কাজ আমার যোগাযোগ ও পরিকল্পনার দক্ষতা উন্নত করেছে।",
+              keywords: ["has", "communication", "planning"],
+              grammar: "Use the present perfect with “has” for past experience affecting now."
+            },
+            {
+              english: "Tell me about a decision you made under pressure.",
+              bengali: "চাপের মধ্যে নেওয়া একটি সিদ্ধান্ত সম্পর্কে বলুন।",
+              correction: "I prioritized the urgent tasks and communicated the plan to my team.",
+              meaning: "আমি জরুরি কাজগুলোকে অগ্রাধিকার দিয়ে দলের সঙ্গে পরিকল্পনা শেয়ার করেছি।",
+              keywords: ["prioritized", "communicated"],
+              grammar: "Use past tense to explain actions you completed."
+            }
+          ]
+        }
+      },
+      travel: {
+        name: "Travel",
+        icon: "✈️",
+        description: "Ask for directions and travel help.",
+        character: "Travel Helper",
+        levels: {
+          basic: [
+            {
+              english: "Where would you like to go?",
+              bengali: "আপনি কোথায় যেতে চান?",
+              correction: "I would like to go to the station.",
+              meaning: "আমি স্টেশনে যেতে চাই।",
+              keywords: ["station"],
+              grammar: "Use “I would like to go to…” for a polite request."
+            },
+            {
+              english: "How can I help you at the airport?",
+              bengali: "বিমানবন্দরে আমি কীভাবে সাহায্য করতে পারি?",
+              correction: "Where is the check-in counter?",
+              meaning: "চেক-ইন কাউন্টারে কোথায়?",
+              keywords: ["check-in", "counter"],
+              grammar: "Use “Where is…” to ask for a place."
+            },
+            {
+              english: "Do you need a ticket?",
+              bengali: "আপনার কি টিকিট দরকার?",
+              correction: "Yes, I need a ticket to Dhaka.",
+              meaning: "হ্যাঁ, আমার ঢাকার একটি টিকিট দরকার।",
+              keywords: ["ticket", "dhaka"],
+              grammar: "Use “I need…” to state a requirement."
+            }
+          ],
+          medium: [
+            {
+              english: "Could you tell me how to reach the city center?",
+              bengali: "শহরের কেন্দ্রে কিভাবে যাওয়া যায় তা বলুন।",
+              correction: "Take the bus and get off at the central stop.",
+              meaning: "বাসে চড়ে কেন্দ্রীয় স্টপে নামুন।",
+              keywords: ["bus", "get off"],
+              grammar: "Use “get off” when leaving a bus or train."
+            },
+            {
+              english: "Which transport is faster?",
+              bengali: "কোন পরিবহন দ্রুত?",
+              correction: "The train is faster than the bus.",
+              meaning: "বাসের চেয়ে ট্রেন দ্রুত।",
+              keywords: ["train", "faster"],
+              grammar: "Use “faster than” to compare two choices."
+            },
+            {
+              english: "What should I do if I miss my flight?",
+              bengali: "ফ্লাইট মিস করলে কী করতে হবে?",
+              correction: "You should contact the airline immediately.",
+              meaning: "আপনার সঙ্গে সঙ্গে এয়ারলাইনের সঙ্গে যোগাযোগ করা উচিত।",
+              keywords: ["contact", "airline"],
+              grammar: "Use “should” for advice."
+            }
+          ],
+          hard: [
+            {
+              english: "Your train is delayed. How will you change your plans?",
+              bengali: "আপনার ট্রেন দেরিতে এসেছে। পরিকল্পনা কিভাবে বদলাবেন?",
+              correction: "I will take the next train and notify my hotel.",
+              meaning: "আমি পরের ট্রেনে করব এবং হোটেলকে জানাব।",
+              keywords: ["next train", "notify"],
+              grammar: "Use “will” for a decision made now."
+            },
+            {
+              english: "What information should you keep during international travel?",
+              bengali: "আন্তর্জাতিক ভ্রমণের সময় কোন তথ্য রাখবেন?",
+              correction: "I should keep my passport, visa, and booking details.",
+              meaning: "আমি পাসপোর্ট, ভিসা এবং বুকিং তথ্য রাখব।",
+              keywords: ["passport", "visa", "booking"],
+              grammar: "Use “should keep” to describe necessary preparation."
+            },
+            {
+              english: "How would you ask for help if you lost your luggage?",
+              bengali: "ল্যাগেজ হারালে সাহায্য কিভাবে চাইবেন?",
+              correction: "Could you help me report my lost luggage?",
+              meaning: "আপনি কি আমার হারানো ল্যাগেজ রিপোর্ট করতে সাহায্য করবেন?",
+              keywords: ["help", "lost luggage"],
+              grammar: "Use “Could you…” to make a polite request."
+            }
+          ]
+        }
+      },
+      daily: {
+        name: "Daily Life",
+        icon: "🏠",
+        description: "Talk about routine and everyday needs.",
+        character: "Friend",
+        levels: {
+          basic: [
+            {
+              english: "What time do you wake up?",
+              bengali: "আপনি কখন ঘুম থেকে ওঠেন?",
+              correction: "I wake up at seven o'clock.",
+              meaning: "আমি সাতটার সময় ঘুম থেকে উঠি।",
+              keywords: ["wake up", "seven"],
+              grammar: "Use “I wake up at…” for a daily routine."
+            },
+            {
+              english: "What do you eat for breakfast?",
+              bengali: "আপনি সকালে কী খান?",
+              correction: "I eat bread and eggs for breakfast.",
+              meaning: "আমি সকালে রুটি ও ডিম খাই।",
+              keywords: ["bread", "eggs"],
+              grammar: "Use “I eat…” for a regular habit."
+            },
+            {
+              english: "Where do you live?",
+              bengali: "আপনি কোথায় থাকেন?",
+              correction: "I live in Dhaka.",
+              meaning: "আমি ঢাকায় থাকি।",
+              keywords: ["live", "dhaka"],
+              grammar: "Use “I live in…” for a city or area."
+            },
+            {
+              english: "What do you do every day?",
+              bengali: "আপনি প্রতিদিন কী করেন?",
+              correction: "I practise English every day.",
+              meaning: "আমি প্রতিদিন ইংরেজি অনুশীলন করি।",
+              keywords: ["practise", "english", "every day"],
+              grammar: "Use “every day” to describe a daily habit."
+            }
+          ],
+          medium: [
+            {
+              english: "How do you usually spend your evening?",
+              bengali: "আপনি সাধারণত সন্ধ্যায় কিভাবে কাটান?",
+              correction: "I usually read or spend time with my family.",
+              meaning: "আমি সাধারণত পড়ি বা পরিবারের সঙ্গে সময় কাটাই।",
+              keywords: ["usually", "family"],
+              grammar: "Put “usually” before the main action."
+            },
+            {
+              english: "What do you do when you feel tired?",
+              bengali: "ক্লান্ত লাগলে আপনি কী করেন?",
+              correction: "I rest for a while and drink some water.",
+              meaning: "আমি একটু বিশ্রাম করি এবং পানি পান করি।",
+              keywords: ["rest", "water"],
+              grammar: "Use “when” to connect a condition with an action."
+            },
+            {
+              english: "How can you make your routine healthier?",
+              bengali: "আপনার দৈনন্দিন জীবন কিভাবে স্বাস্থ্যকর করতে পারেন?",
+              correction: "I can exercise regularly and eat fresh food.",
+              meaning: "আমি নিয়মিত ব্যায়াম করতে এবং তাজা খাবার খেতে পারি।",
+              keywords: ["exercise", "fresh"],
+              grammar: "Use “I can…” to describe something you are able to do."
+            }
+          ],
+          hard: [
+            {
+              english: "What habit has made the biggest difference in your life?",
+              bengali: "কোন অভ্যাস আপনার জীবনে সবচেয়ে বড় পরিবর্তন এনেছে?",
+              correction: "Waking up early has helped me become more organized.",
+              meaning: "ভোরে ওঠা আমাকে আরও সংগঠিত হতে সাহায্য করেছে।",
+              keywords: ["waking up", "organized"],
+              grammar: "Use the present perfect to show an effect that continues."
+            },
+            {
+              english: "How would you manage your time on a busy day?",
+              bengali: "ব্যস্ত দিনে আপনার সময় কিভাবে ব্যবহার করবেন?",
+              correction: "I would make a priority list and focus on one task at a time.",
+              meaning: "আমি অগ্রাধিকার তালিকা করে এক সময়ে একটি কাজ করব।",
+              keywords: ["priority", "one task"],
+              grammar: "Use “would” for a plan in a hypothetical situation."
+            },
+            {
+              english: "What could you change to reduce stress at home?",
+              bengali: "বাড়িতে চাপ কমাতে আপনি কী পরিবর্তন করতে পারেন?",
+              correction: "I could plan my tasks and ask my family for support.",
+              meaning: "আমি কাজের পরিকল্পনা করে পরিবারের সহায়তা চাইতে পারি।",
+              keywords: ["plan", "family", "support"],
+              grammar: "Use “could” for a possible change."
+            }
+          ]
+        }
+      }
+    };
+
+    const setupSection = document.getElementById("setupSection");
+    const practiceSection = document.getElementById("practiceSection");
+    const reportSection = document.getElementById("reportSection");
+    const scenarioChoices = document.getElementById("scenarioChoices");
+    const difficultyChoices = document.getElementById("difficultyChoices");
+    const setupStatus = document.getElementById("setupStatus");
+    const practiceStatus = document.getElementById("practiceStatus");
+    const answerButton = document.getElementById("answerButton");
+    const answerBengaliButton =
+      document.getElementById("answerBengaliButton");
+    const recognizedBox = document.getElementById("recognizedBox");
+    const recognizedEnglishSection =
+      document.getElementById("recognizedEnglishSection");
+    const bengaliAnswerSection =
+      document.getElementById("bengaliAnswerSection");
+    const englishTranslationSection =
+      document.getElementById("englishTranslationSection");
+    const feedbackSection = document.getElementById("feedbackSection");
+    const nextButton = document.getElementById("nextButton");
+    const retryTranslationButton =
+      document.getElementById("retryTranslationButton");
+
+    let selectedScenario = "restaurant";
+    let selectedLevel = "basic";
+    let questionIndex = 0;
+    let currentQuestions = [];
+    let sessionAnswers = [];
+    let activeRecognition = null;
+    let activeRecognitionMode = null;
+    let speechRequestId = 0;
+    let answerRequestId = 0;
+    let latestFeedbackContext = null;
+    const SIMULATOR_PROGRESS_KEY = "speakLumeSimulatorProgress";
+    const MYMEMORY_ENDPOINT =
+      "https://api.mymemory.translated.net/get";
+    const MYMEMORY_MAX_REQUEST_BYTES = 500;
+    const MYMEMORY_DAILY_CHARACTER_LIMIT = 5000;
+    const MYMEMORY_USAGE_KEY = "speakLumeMyMemoryUsage";
+    const MYMEMORY_TIMEOUT_MS = 8000;
+    const MYMEMORY_CACHE = new Map();
+    const MYMEMORY_INFLIGHT = new Map();
+    let practiceStorageError = "";
+
+    function loadPracticeProgress() {
+      practiceStorageError = "";
+      try {
+        const saved = window.localStorage.getItem(SIMULATOR_PROGRESS_KEY);
+        if (!saved) {
+          return { completed: {}, sessions: [], lastSession: null };
+        }
+        const parsed = JSON.parse(saved);
+        if (!parsed || typeof parsed !== "object") {
+          throw new Error("Invalid simulator progress data.");
+        }
+        return {
+          completed: parsed.completed && typeof parsed.completed === "object"
+            ? parsed.completed
+            : {},
+          sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+          lastSession: parsed.lastSession && typeof parsed.lastSession === "object"
+            ? parsed.lastSession
+            : null
+        };
+      } catch (error) {
+        practiceStorageError = error.message || "Unable to read practice progress.";
+        console.error("Simulator progress could not be loaded:", error);
+        return { completed: {}, sessions: [], lastSession: null };
+      }
+    }
+
+    function savePracticeProgress(score) {
+      practiceStorageError = "";
+      try {
+        const progress = loadPracticeProgress();
+        const scenarioProgress = progress.completed[selectedScenario] ||
+          {};
+        const completedAt = new Date().toISOString();
+        scenarioProgress[selectedLevel] = {
+          score: score,
+          completedAt: completedAt
+        };
+        progress.completed[selectedScenario] = scenarioProgress;
+        progress.lastSession = {
+          scenario: selectedScenario,
+          level: selectedLevel,
+          score: score,
+          completedAt: completedAt
+        };
+        progress.sessions.unshift(progress.lastSession);
+        progress.sessions = progress.sessions.slice(0, 20);
+        window.localStorage.setItem(
+          SIMULATOR_PROGRESS_KEY,
+          JSON.stringify(progress)
+        );
+        return true;
+      } catch (error) {
+        practiceStorageError = error.message || "Unable to save practice progress.";
+        console.error("Simulator progress could not be saved:", error);
+        return false;
+      }
+    }
+
+    function storeSessionAnswer(answerRecord) {
+      const existingIndex = sessionAnswers.findIndex(function (answer) {
+        return answer.questionIndex === questionIndex;
+      });
+      if (existingIndex !== -1) {
+        sessionAnswers[existingIndex] = answerRecord;
+      } else {
+        sessionAnswers.push(answerRecord);
+      }
+    }
+
+    function createScenarioChoices() {
+      Object.keys(scenarios).forEach(function (scenarioId) {
+        const scenario = scenarios[scenarioId];
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice" + (scenarioId === selectedScenario ? " active" : "");
+        button.dataset.scenario = scenarioId;
+        button.setAttribute("aria-pressed", scenarioId === selectedScenario ? "true" : "false");
+        button.innerHTML =
+          "<strong>" + scenario.icon + " " + scenario.name + "</strong>" +
+          "<span>" + scenario.description + "</span>";
+        button.addEventListener("click", function () {
+          selectedScenario = scenarioId;
+          Array.from(scenarioChoices.querySelectorAll(".choice")).forEach(function (choice) {
+            const active = choice.dataset.scenario === scenarioId;
+            choice.classList.toggle("active", active);
+            choice.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+        });
+        scenarioChoices.appendChild(button);
+      });
+    }
+
+    Array.from(difficultyChoices.querySelectorAll(".difficulty")).forEach(function (button) {
+      button.addEventListener("click", function () {
+        selectedLevel = button.dataset.level;
+        Array.from(difficultyChoices.querySelectorAll(".difficulty")).forEach(function (choice) {
+          const active = choice.dataset.level === selectedLevel;
+          choice.classList.toggle("active", active);
+          choice.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      });
+    });
+
+    function setStatus(element, message, isError) {
+      element.textContent = message;
+      element.className = isError ? "status error" : "status";
+    }
+
+    function getPreferredEnglishVoice() {
+      const voices = window.speechSynthesis.getVoices();
+      return voices.find(function (voice) {
+        return voice.name.includes("Microsoft Heera") &&
+          voice.lang.toLowerCase().startsWith("en-in");
+      }) ||
+      voices.find(function (voice) {
+        return voice.lang.toLowerCase().startsWith("en-in") &&
+          /female|heera|neerja|zira|samantha/i.test(voice.name);
+      }) ||
+      voices.find(function (voice) {
+        return voice.lang.toLowerCase().startsWith("en-in");
+      }) ||
+      voices.find(function (voice) {
+        return voice.lang.toLowerCase().startsWith("en");
+      }) ||
+      null;
+    }
+
+    function waitForPreferredVoice(callback) {
+      const voice = getPreferredEnglishVoice();
+      if (voice) {
+        callback(voice);
+        return;
+      }
+
+      let completed = false;
+      let fallbackTimer = null;
+      const finish = function () {
+        if (completed) {
+          return;
+        }
+        completed = true;
+        window.clearTimeout(fallbackTimer);
+        window.speechSynthesis.removeEventListener("voiceschanged", retryVoiceLoading);
+        callback(getPreferredEnglishVoice());
+      };
+      const retryVoiceLoading = function () {
+        const retriedVoice = getPreferredEnglishVoice();
+        if (retriedVoice) {
+          completed = true;
+          window.clearTimeout(fallbackTimer);
+          window.speechSynthesis.removeEventListener("voiceschanged", retryVoiceLoading);
+          callback(retriedVoice);
+        }
+      };
+
+      window.speechSynthesis.addEventListener("voiceschanged", retryVoiceLoading);
+      fallbackTimer = window.setTimeout(finish, 1500);
+    }
+
+    function speakQuestion() {
+      if (!window.speechSynthesis ||
+          typeof window.SpeechSynthesisUtterance === "undefined") {
+        setStatus(practiceStatus, "Speech synthesis is unavailable in this browser.", true);
+        return;
+      }
+
+      const requestId = ++speechRequestId;
+      const question = currentQuestions[questionIndex];
+      waitForPreferredVoice(function (voice) {
+        if (requestId !== speechRequestId) {
+          return;
+        }
+        if (!voice) {
+          setStatus(practiceStatus, "No English voice is available. Enable or install an English voice in your device settings.", true);
+          return;
+        }
+
+        const speech = new SpeechSynthesisUtterance(question.english);
+        speech.voice = voice;
+        speech.lang = "en-IN";
+        speech.rate = 0.88;
+        speech.pitch = 1.12;
+        speech.onend = function () {
+          if (requestId !== speechRequestId) {
+            return;
+          }
+          if (feedbackSection.hidden) {
+            setStatus(
+              practiceStatus,
+              "Question finished. Tap Answer in English or Bengali when ready.",
+              false
+            );
+          }
+        };
+        speech.onerror = function () {
+          if (requestId !== speechRequestId) {
+            return;
+          }
+          if (feedbackSection.hidden) {
+            setStatus(
+              practiceStatus,
+              "The question could not be spoken. Please try again.",
+              true
+            );
+          }
+        };
+
+        try {
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(speech);
+          setStatus(practiceStatus, "Listen to the question...", false);
+        } catch (error) {
+          setStatus(practiceStatus, "The question could not be spoken. Please try again.", true);
+          console.error("Question speech failed:", error);
+        }
+      });
+    }
+
+    function normalizeText(text) {
+      return text
+        .toLowerCase()
+        .replace(/[.,!?;:'"\u0964]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getTextByteLength(text) {
+      if (window.TextEncoder) {
+        return new window.TextEncoder().encode(text).length;
+      }
+      return new Blob([text]).size;
+    }
+
+    function getMyMemoryUsage() {
+      const today = new Date().toISOString().slice(0, 10);
+      try {
+        const saved = window.localStorage.getItem(MYMEMORY_USAGE_KEY);
+        if (!saved) {
+          return { date: today, characters: 0 };
+        }
+        const parsed = JSON.parse(saved);
+        if (!parsed || parsed.date !== today ||
+            typeof parsed.characters !== "number") {
+          return { date: today, characters: 0 };
+        }
+        return parsed;
+      } catch (error) {
+        console.error("MyMemory usage could not be read:", error);
+        return { date: today, characters: 0 };
+      }
+    }
+
+    function recordMyMemoryUsage(characterCount) {
+      const usage = getMyMemoryUsage();
+      usage.characters += characterCount;
+      try {
+        window.localStorage.setItem(
+          MYMEMORY_USAGE_KEY,
+          JSON.stringify(usage)
+        );
+      } catch (error) {
+        console.error("MyMemory usage could not be saved:", error);
+      }
+    }
+
+    function createTranslationError(kind, message, details) {
+      return {
+        reliable: false,
+        kind: kind,
+        text: message,
+        unsupported: details || "",
+        source: "api"
+      };
+    }
+
+    function validateMyMemoryResponse(data, sourceText) {
+      if (!data || typeof data !== "object") {
+        throw createTranslationError(
+          "invalid-response",
+          "MyMemory returned an invalid response.",
+          "The response was not a JSON object."
+        );
+      }
+
+      if (data.quotaFinished === true ||
+          data.quotaFinished === "true") {
+        throw createTranslationError(
+          "quota",
+          "MyMemory daily translation quota has been reached.",
+          data.responseDetails || "quotaFinished was true."
+        );
+      }
+
+      const responseStatus = Number(data.responseStatus);
+      if (responseStatus && responseStatus !== 200) {
+        throw createTranslationError(
+          "response-status",
+          "MyMemory could not translate this sentence.",
+          data.responseDetails ||
+            "responseStatus was " + data.responseStatus + "."
+        );
+      }
+
+      const normalizedSource = normalizeText(sourceText);
+      const exactMachineMatch =
+        Array.isArray(data.matches)
+          ? data.matches.find(function(match) {
+              return match &&
+                typeof match.segment === "string" &&
+                normalizeText(match.segment) === normalizedSource &&
+                typeof match.translation === "string" &&
+                (
+                  match["created-by"] === "MT!" ||
+                  match.model === "neural" ||
+                  match.reference === "Machine Translation."
+                );
+            })
+          : null;
+      const translatedText =
+        exactMachineMatch
+          ? exactMachineMatch.translation.trim()
+          : data.responseData &&
+            typeof data.responseData.translatedText === "string"
+            ? data.responseData.translatedText.trim()
+            : "";
+      if (!translatedText) {
+        throw createTranslationError(
+          "invalid-response",
+          "MyMemory returned no translated text.",
+          data.responseDetails || "translatedText was empty."
+        );
+      }
+
+      return translatedText;
+    }
+
+    async function fetchMyMemoryOnce(text, sourceLanguage, targetLanguage) {
+      const query = new URLSearchParams({
+        q: text,
+        langpair: sourceLanguage + "|" + targetLanguage,
+        mt: "1"
+      });
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(function() {
+        controller.abort();
+      }, MYMEMORY_TIMEOUT_MS);
+
+      try {
+        const response = await fetch(
+          MYMEMORY_ENDPOINT + "?" + query.toString(),
+          {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+            signal: controller.signal
+          }
+        );
+
+        if (response.status === 429) {
+          throw createTranslationError(
+            "rate-limit",
+            "MyMemory is rate-limited. Please wait and try again.",
+            "HTTP 429."
+          );
+        }
+        if (!response.ok) {
+          throw createTranslationError(
+            "http",
+            "MyMemory is temporarily unavailable.",
+            "HTTP " + response.status + "."
+          );
+        }
+
+        const data = await response.json();
+        return validateMyMemoryResponse(data, text);
+      } catch (error) {
+        if (error && error.reliable === false) {
+          throw error;
+        }
+        if (controller.signal.aborted) {
+          throw createTranslationError(
+            "timeout",
+            "MyMemory translation timed out.",
+            "The request exceeded " + MYMEMORY_TIMEOUT_MS + " ms."
+          );
+        }
+        throw createTranslationError(
+          "network",
+          "MyMemory could not be reached.",
+          error && error.message ? error.message : "Network error."
+        );
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+    }
+
+    async function fetchMyMemory(text, sourceLanguage, targetLanguage) {
+      let lastError = null;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          return await fetchMyMemoryOnce(
+            text,
+            sourceLanguage,
+            targetLanguage
+          );
+        } catch (error) {
+          lastError = error;
+          if (attempt === 1 ||
+              error.kind === "rate-limit" ||
+              error.kind === "quota" ||
+              error.kind === "too-long" ||
+              error.kind === "usage-limit" ||
+              error.kind === "response-status") {
+            break;
+          }
+        }
+      }
+      throw lastError || createTranslationError(
+        "network",
+        "MyMemory translation failed.",
+        "No response."
+      );
+    }
+
+    async function translateWithMyMemory(text, sourceLanguage, targetLanguage) {
+      const trimmedText = text.trim();
+      const byteLength = getTextByteLength(trimmedText);
+      if (!trimmedText) {
+        return createTranslationError(
+          "empty",
+          "There is no text to translate.",
+          "The input was empty."
+        );
+      }
+      if (byteLength > MYMEMORY_MAX_REQUEST_BYTES) {
+        return createTranslationError(
+          "too-long",
+          "This sentence exceeds MyMemory's 500-byte request limit.",
+          "Request size: " + byteLength + " bytes."
+        );
+      }
+
+      const usage = getMyMemoryUsage();
+      const characterCount = Array.from(trimmedText).length;
+      if (usage.characters + characterCount >
+          MYMEMORY_DAILY_CHARACTER_LIMIT) {
+        return createTranslationError(
+          "usage-limit",
+          "MyMemory's anonymous 5,000-character daily limit has been reached.",
+          "Local usage: " + usage.characters + " characters."
+        );
+      }
+
+      const cacheKey =
+        sourceLanguage + "|" + targetLanguage + "|" + trimmedText;
+      if (MYMEMORY_CACHE.has(cacheKey)) {
+        return {
+          reliable: true,
+          text: MYMEMORY_CACHE.get(cacheKey),
+          source: "api",
+          warning: ""
+        };
+      }
+      if (MYMEMORY_INFLIGHT.has(cacheKey)) {
+        return MYMEMORY_INFLIGHT.get(cacheKey);
+      }
+
+      const requestPromise = fetchMyMemory(
+        trimmedText,
+        sourceLanguage,
+        targetLanguage
+      ).then(function(translatedText) {
+        recordMyMemoryUsage(characterCount);
+        MYMEMORY_CACHE.set(cacheKey, translatedText);
+        return {
+          reliable: true,
+          text: translatedText,
+          source: "api",
+          warning: ""
+        };
+      }).catch(function(error) {
+        return error && error.reliable === false
+          ? error
+          : createTranslationError(
+              "network",
+              "MyMemory translation failed.",
+              error && error.message ? error.message : "No response."
+            );
+      }).finally(function() {
+        MYMEMORY_INFLIGHT.delete(cacheKey);
+      });
+
+      MYMEMORY_INFLIGHT.set(cacheKey, requestPromise);
+      return requestPromise;
+    }
+
+    const beginnerVocabulary = {
+      "pastry": "পেস্ট্রি",
+      "pastries": "পেস্ট্রি",
+      "pizza": "পিৎজা",
+      "pizzas": "পিৎজা",
+      "tea": "চা",
+      "sandwich": "স্যান্ডউইচ",
+      "sandwiches": "স্যান্ডউইচ",
+      "cake": "কেক",
+      "cakes": "কেক",
+      "water": "পানি",
+      "coffee": "কফি",
+      "rice": "ভাত",
+      "chicken": "চিকেন",
+      "bread": "রুটি",
+      "egg": "ডিম",
+      "eggs": "ডিম",
+      "soup": "স্যুপ",
+      "salad": "সালাদ",
+      "curry": "তরকারি",
+      "vegetable": "সবজি",
+      "vegetables": "সবজি",
+      "fruit": "ফল",
+      "apple": "আপেল",
+      "banana": "কলা",
+      "milk": "দুধ",
+      "juice": "রস",
+      "food": "খাবার",
+      "bill": "বিল",
+      "card": "কার্ড",
+      "ticket": "টিকিট",
+      "station": "স্টেশন",
+      "airport": "বিমানবন্দর",
+      "bus": "বাস",
+      "train": "ট্রেন",
+      "flight": "ফ্লাইট",
+      "hotel": "হোটেল",
+      "passport": "পাসপোর্ট",
+      "visa": "ভিসা",
+      "luggage": "ল্যাগেজ",
+      "family": "পরিবার",
+      "friend": "বন্ধু",
+      "home": "বাড়ি",
+      "school": "স্কুল",
+      "work": "কাজ",
+      "job": "চাকরি",
+      "name": "নাম",
+      "morning": "সকাল",
+      "evening": "সন্ধ্যা",
+      "night": "রাত",
+      "today": "আজ",
+      "tomorrow": "আগামীকাল",
+      "hello": "হ্যালো",
+      "yes": "হ্যাঁ",
+      "no": "না",
+      "please": "দয়া করে",
+      "thank you": "ধন্যবাদ"
+      ,"dhaka": "ঢাকা",
+      "chittagong": "চট্টগ্রাম",
+      "rahim": "রহিম",
+      "tania": "তানিয়া",
+      "seven": "সাত",
+      "eight": "আট",
+      "nine": "নয়",
+      "ten": "দশ",
+      "patient": "ধৈর্যশীল",
+      "team": "দল",
+      "breakfast": "সকালের খাবার",
+      "organized": "সংগঠিত",
+      "helping": "সাহায্য করা",
+      "people": "মানুষ"
+      ,"english": "ইংরেজি",
+      "something new": "নতুন কিছু"
+    };
+
+    const phraseDictionary = {
+      "i would like": "আমি চাই",
+      "i would like to order": "আমি অর্ডার করতে চাই",
+      "i want": "আমি চাই",
+      "i need": "আমার দরকার",
+      "can i have": "আমি কি পেতে পারি",
+      "how are you": "আপনি কেমন আছেন",
+      "good morning": "শুভ সকাল",
+      "good evening": "শুভ সন্ধ্যা",
+      "nice to meet you": "আপনার সঙ্গে দেখা হয়ে ভালো লাগল"
+    };
+
+    const englishSentenceDictionary = {
+      "i want this job because i need it":
+        "আমি এই চাকরিটি চাই কারণ আমার এটি প্রয়োজন।",
+      "i want this job because i want to learn something new":
+        "আমি এই চাকরিটি চাই কারণ আমি নতুন কিছু শিখতে চাই।",
+      "i want to learn something new":
+        "আমি নতুন কিছু শিখতে চাই।",
+      "i would like to pay by card":
+        "আমি কার্ড দিয়ে পেমেন্ট করতে চাই।",
+      "i would like to go to the station":
+        "আমি স্টেশনে যেতে চাই।",
+      "i wake up at seven oclock":
+        "আমি সাতটার সময় ঘুম থেকে উঠি।",
+      "i practise english every day":
+        "আমি প্রতিদিন ইংরেজি অনুশীলন করি।",
+      "i practice english every day":
+        "আমি প্রতিদিন ইংরেজি অনুশীলন করি।",
+      "i am from india":
+        "আমি ভারতের বাসিন্দা।",
+      "i am learning english":
+        "আমি ইংরেজি শিখছি।",
+      "i want this job because i enjoy helping people":
+        "আমি এই চাকরিটি চাই কারণ আমি মানুষকে সাহায্য করতে পছন্দ করি।",
+      "i am patient and a good team player":
+        "আমি ধৈর্যশীল এবং ভালো দলগত কর্মী।",
+      "i solved a scheduling problem by creating a clear plan":
+        "আমি একটি পরিষ্কার পরিকল্পনা করে সময়সূচির সমস্যা সমাধান করেছি।",
+      "i listen to my team and share ideas clearly":
+        "আমি আমার দলের কথা শুনি এবং স্পষ্টভাবে ধারণা শেয়ার করি।",
+      "i see myself growing into a leadership role":
+        "আমি নিজেকে নেতৃত্বের ভূমিকায় উন্নত হতে দেখতে চাই।",
+      "take the bus and get off at the central stop":
+        "বাসে চড়ে কেন্দ্রীয় স্টপে নামুন।",
+      "the train is faster than the bus":
+        "ট্রেন বাসের চেয়ে দ্রুত।",
+      "you should contact the airline immediately":
+        "আপনার সঙ্গে সঙ্গে এয়ারলাইনের সঙ্গে যোগাযোগ করা উচিত।",
+      "i will take the next train and notify my hotel":
+        "আমি পরের ট্রেনে করব এবং হোটেলকে জানাব।",
+      "i should keep my passport visa and booking details":
+        "আমি পাসপোর্ট, ভিসা এবং বুকিং তথ্য রাখব।",
+      "could you help me report my lost luggage":
+        "আপনি কি আমার হারানো ল্যাগেজ রিপোর্ট করতে সাহায্য করবেন?",
+      "i usually read or spend time with my family":
+        "আমি সাধারণত পড়ি বা পরিবারের সঙ্গে সময় কাটাই।",
+      "i rest for a while and drink some water":
+        "আমি একটু বিশ্রাম করি এবং কিছু পানি পান করি।",
+      "i can exercise regularly and eat fresh food":
+        "আমি নিয়মিত ব্যায়াম করতে এবং তাজা খাবার খেতে পারি।",
+      "waking up early has helped me become more organized":
+        "ভোরে ওঠা আমাকে আরও সংগঠিত হতে সাহায্য করেছে।",
+      "i would make a priority list and focus on one task at a time":
+        "আমি অগ্রাধিকার তালিকা করে এক সময়ে একটি কাজ করব।",
+      "i could plan my tasks and ask my family for support":
+        "আমি কাজের পরিকল্পনা করে পরিবারের সহায়তা চাইতে পারি।"
+    };
+
+    const bengaliSentenceDictionary = {
+      "আমি এই চাকরিটা চাই কারণ আমি নতুন কিছু শিখতে চাই":
+        "I want this job because I want to learn something new.",
+      "আমি এই চাকরিটি চাই কারণ আমি নতুন কিছু শিখতে চাই":
+        "I want this job because I want to learn something new.",
+      "আমি প্রতিদিন ইংরেজি অনুশীলন করি":
+        "I practise English every day.",
+      "আমি এক কাপ চা চাই":
+        "I would like a cup of tea.",
+      "আমি একটি পেস্ট্রি অর্ডার করতে চাই":
+        "I would like to order a pastry.",
+      "আমি পিৎজা অর্ডার করতে চাই":
+        "I would like to order pizza.",
+      "আমি একটি স্যান্ডউইচ চাই":
+        "I would like a sandwich.",
+      "আমি এই চাকরিটি চাই কারণ আমার এটি প্রয়োজন":
+        "I want this job because I need it.",
+      "আমি নতুন কিছু শিখতে চাই":
+        "I want to learn something new.",
+      "আমি ইংরেজি শিখতে চাই":
+        "I want to learn English.",
+      "আমি এক গ্লাস পানি চাই":
+        "I want a glass of water."
+    };
+
+    function translateItemPhrase(itemPhrase) {
+      const normalized = normalizeText(itemPhrase).trim();
+      const quantifierMatch = normalized.match(
+        /^(some|a|an|the) (.+)$/
+      );
+      const quantifier = quantifierMatch ? quantifierMatch[1] : "";
+      const item = quantifierMatch ? quantifierMatch[2] : normalized;
+
+      if (item === "cup of tea") {
+        return { text: "এক কাপ চা", unknown: "" };
+      }
+      if (item === "glass of water") {
+        return { text: "এক গ্লাস পানি", unknown: "" };
+      }
+      if (item === "piece of cake") {
+        return { text: "এক টুকরো কেক", unknown: "" };
+      }
+
+      if (item.indexOf(" and ") !== -1) {
+        const parts = item.split(" and ");
+        const translatedParts = [];
+        for (let index = 0; index < parts.length; index += 1) {
+          const part = translateItemPhrase(parts[index]);
+          if (!part.text) {
+            return { text: "", unknown: part.unknown };
+          }
+          translatedParts.push(part.text);
+        }
+        return { text: translatedParts.join(" ও "), unknown: "" };
+      }
+
+      const meaning = beginnerVocabulary[item];
+      if (meaning) {
+        const needsArticle =
+          item === "pastry" ||
+          item === "sandwich" ||
+          item === "cake" ||
+          item === "apple" ||
+          item === "banana" ||
+          item === "egg";
+        const prefix = quantifier === "some"
+          ? "কিছু "
+          : quantifier === "the"
+            ? ""
+            : needsArticle ? "একটি " : "";
+        return {
+          text: prefix + meaning,
+          unknown: ""
+        };
+      }
+
+      return { text: "", unknown: item };
+    }
+
+    function findScenarioSampleByEnglish(answer) {
+      const normalized = normalizeText(answer);
+      const scenarioIds = Object.keys(scenarios);
+      for (let scenarioIndex = 0; scenarioIndex < scenarioIds.length; scenarioIndex += 1) {
+        const scenario = scenarios[scenarioIds[scenarioIndex]];
+        const levels = Object.keys(scenario.levels);
+        for (let levelIndex = 0; levelIndex < levels.length; levelIndex += 1) {
+          const questions = scenario.levels[levels[levelIndex]];
+          for (let questionIndex = 0; questionIndex < questions.length; questionIndex += 1) {
+            const question = questions[questionIndex];
+            if (normalizeText(question.correction) === normalized) {
+              return question;
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function findScenarioSampleByBengali(answer) {
+      const normalized = normalizeText(answer);
+      const scenarioIds = Object.keys(scenarios);
+      for (let scenarioIndex = 0; scenarioIndex < scenarioIds.length; scenarioIndex += 1) {
+        const scenario = scenarios[scenarioIds[scenarioIndex]];
+        const levels = Object.keys(scenario.levels);
+        for (let levelIndex = 0; levelIndex < levels.length; levelIndex += 1) {
+          const questions = scenario.levels[levels[levelIndex]];
+          for (let questionIndex = 0; questionIndex < questions.length; questionIndex += 1) {
+            const question = questions[questionIndex];
+            if (normalizeText(question.meaning) === normalized) {
+              return question;
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function translateAnswerToBengaliLocal(answer) {
+      const normalized = normalizeText(answer);
+      let match;
+
+      if (englishSentenceDictionary[normalized]) {
+        return englishSentenceDictionary[normalized];
+      }
+
+      match = normalized.match(/^i live in (.+)$/);
+      if (match) {
+        const place = translateItemPhrase(match[1]);
+        return place.text
+          ? "আমি " + place.text + " থাকি।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            place.unknown + "”.";
+      }
+
+      match = normalized.match(/^i wake up at (.+)$/);
+      if (match) {
+        const time = translateItemPhrase(match[1]);
+        return time.text
+          ? "আমি " + time.text + "টায় ঘুম থেকে উঠি।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            time.unknown + "”.";
+      }
+
+      match = normalized.match(/^i eat (.+) for breakfast$/);
+      if (match) {
+        const food = translateItemPhrase(match[1]);
+        return food.text
+          ? "আমি সকালে " + food.text + " খাই।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            food.unknown + "”.";
+      }
+
+      match = normalized.match(/^my name is (.+)$/);
+      if (match) {
+        const name = translateItemPhrase(match[1]);
+        return name.text
+          ? "আমার নাম " + name.text + "।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            name.unknown + "”.";
+      }
+
+      match = normalized.match(/^i am (.+)$/);
+      if (match) {
+        const description = translateItemPhrase(match[1]);
+        return description.text
+          ? "আমি " + description.text + "।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            description.unknown + "”.";
+      }
+
+      match = normalized.match(/^i enjoy (.+)$/);
+      if (match) {
+        const activity = translateItemPhrase(match[1]);
+        return activity.text
+          ? "আমি " + activity.text + " পছন্দ করি।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            activity.unknown + "”.";
+      }
+
+      match = normalized.match(/^yes i would like (.+) please$/);
+      if (match) {
+        const item = translateItemPhrase(match[1]);
+        return item.text
+          ? "হ্যাঁ, আমি " + item.text + " চাই, দয়া করে।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            item.unknown + "”.";
+      }
+
+      match = normalized.match(/^can i have (.+) please$/);
+      if (match) {
+        const item = translateItemPhrase(match[1]);
+        return item.text
+          ? "দয়া করে, আমি কি " + item.text + " পেতে পারি?"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            item.unknown + "”.";
+      }
+
+      match = normalized.match(/^i would like to order (.+)$/);
+      if (match) {
+        const item = translateItemPhrase(match[1]);
+        return item.text
+          ? "আমি " + item.text + " অর্ডার করতে চাই।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            item.unknown + "”.";
+      }
+
+      match = normalized.match(/^i would like (.+) please$/);
+      if (match) {
+        const item = translateItemPhrase(match[1]);
+        return item.text
+          ? "আমি " + item.text + " চাই, দয়া করে।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            item.unknown + "”.";
+      }
+
+      match = normalized.match(/^i would like it to be (.+)$/);
+      if (match) {
+        const item = translateItemPhrase(match[1]);
+        return item.text
+          ? "আমি চাই এটি " + item.text + " হোক।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            item.unknown + "”.";
+      }
+
+      match = normalized.match(/^i would like (.+)$/);
+      if (match) {
+        const item = translateItemPhrase(match[1]);
+        return item.text
+          ? "আমি " + item.text + " চাই।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            item.unknown + "”.";
+      }
+
+      match = normalized.match(/^i want (.+) please$/);
+      if (match) {
+        const item = translateItemPhrase(match[1]);
+        return item.text
+          ? "আমি " + item.text + " চাই, দয়া করে।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            item.unknown + "”.";
+      }
+
+      match = normalized.match(/^i want to learn (.+)$/);
+      if (match) {
+        const subject = translateItemPhrase(match[1]);
+        return subject.text
+          ? "আমি " + subject.text + " শিখতে চাই।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            subject.unknown + "”.";
+      }
+
+      match = normalized.match(/^i want (.+)$/);
+      if (match) {
+        const item = translateItemPhrase(match[1]);
+        return item.text
+          ? "আমি " + item.text + " চাই।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            item.unknown + "”.";
+      }
+
+      match = normalized.match(/^i need (.+)$/);
+      if (match) {
+        const item = translateItemPhrase(match[1]);
+        return item.text
+          ? "আমার " + item.text + " দরকার।"
+          : "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+            item.unknown + "”.";
+      }
+
+      const phrase = phraseDictionary[normalized];
+      if (phrase) {
+        return phrase + "।";
+      }
+
+      const scenarioSample = findScenarioSampleByEnglish(answer);
+      if (scenarioSample) {
+        return scenarioSample.meaning;
+      }
+
+      return "Reliable Bengali meaning is unavailable. Unsupported part: “" +
+        normalized + "”. This local engine supports common beginner vocabulary and request patterns.";
+    }
+
+    function translateBengaliToEnglishLocal(answer) {
+      const normalized = normalizeText(answer);
+      const exactTranslation = bengaliSentenceDictionary[normalized];
+      if (exactTranslation) {
+        return {
+          reliable: true,
+          text: exactTranslation,
+          unsupported: ""
+        };
+      }
+
+      const bengaliItems = {
+        "এক কাপ চা": "a cup of tea",
+        "একটি কাপ চা": "a cup of tea",
+        "এক গ্লাস পানি": "a glass of water",
+        "একটি স্যান্ডউইচ": "a sandwich",
+        "একটি পেস্ট্রি": "a pastry",
+        "কিছু পেস্ট্রি": "some pastry",
+        "পিৎজা": "pizza",
+        "পেস্ট্রি": "pastry",
+        "স্যান্ডউইচ": "sandwich",
+        "কেক": "cake",
+        "পানি": "water",
+        "ইংরেজি": "English"
+      };
+
+      let match = normalized.match(/^আমি (.+) অর্ডার করতে চাই$/);
+      if (match && bengaliItems[match[1]]) {
+        return {
+          reliable: true,
+          text: "I would like to order " + bengaliItems[match[1]] + ".",
+          unsupported: ""
+        };
+      }
+
+      match = normalized.match(/^আমি (.+) চাই$/);
+      if (match && bengaliItems[match[1]]) {
+        return {
+          reliable: true,
+          text: "I would like " + bengaliItems[match[1]] + ".",
+          unsupported: ""
+        };
+      }
+
+      match = normalized.match(/^আমি প্রতিদিন (.+) অনুশীলন করি$/);
+      if (match && bengaliItems[match[1]]) {
+        return {
+          reliable: true,
+          text: "I practise " + bengaliItems[match[1]] + " every day.",
+          unsupported: ""
+        };
+      }
+
+      const scenarioSample = findScenarioSampleByBengali(answer);
+      if (scenarioSample) {
+        return {
+          reliable: true,
+          text: scenarioSample.correction,
+          unsupported: ""
+        };
+      }
+
+      return {
+        reliable: false,
+        text:
+          "Reliable English translation is unavailable for this Bengali sentence.",
+        unsupported: normalized
+      };
+    }
+
+    function createLocalFallbackResult(localText, apiError) {
+      const localUnavailable =
+        localText.indexOf("unavailable") !== -1 ||
+        localText.indexOf("Unsupported") !== -1;
+      if (localUnavailable) {
+        return apiError;
+      }
+      return {
+        reliable: true,
+        text: localText,
+        source: "local-fallback",
+        warning:
+          "MyMemory was unavailable. A supported local translation was used."
+      };
+    }
+
+    async function translateAnswerToBengali(answer) {
+      const localTranslation =
+        translateAnswerToBengaliLocal(answer);
+      if (
+        localTranslation.indexOf("unavailable") === -1 &&
+        localTranslation.indexOf("Unsupported") === -1
+      ) {
+        return {
+          reliable: true,
+          text: localTranslation,
+          source: "local-supported",
+          warning: ""
+        };
+      }
+
+      const apiResult = await translateWithMyMemory(answer, "en", "bn");
+      if (apiResult.reliable) {
+        return apiResult;
+      }
+      if (apiResult.kind === "too-long" ||
+          apiResult.kind === "usage-limit" ||
+          apiResult.kind === "quota" ||
+          apiResult.kind === "rate-limit") {
+        return apiResult;
+      }
+      return createLocalFallbackResult(
+        translateAnswerToBengaliLocal(answer),
+        apiResult
+      );
+    }
+
+    async function translateBengaliToEnglish(answer) {
+      const apiResult = await translateWithMyMemory(answer, "bn", "en");
+      if (apiResult.reliable) {
+        return apiResult;
+      }
+      if (apiResult.kind === "too-long" ||
+          apiResult.kind === "usage-limit" ||
+          apiResult.kind === "quota" ||
+          apiResult.kind === "rate-limit") {
+        return apiResult;
+      }
+      return createLocalFallbackResult(
+        translateBengaliToEnglishLocal(answer).text,
+        apiResult
+      );
+    }
+
+    function analyzeGrammar(answer) {
+      const normalized = normalizeText(answer);
+      let match;
+
+      if (/^i pizza want$/.test(normalized)) {
+        return {
+          status: "incorrect",
+          text:
+            "Specific mistake: “I pizza want” has the object before the verb. " +
+            "English: English normally uses subject + verb + object, so say “I want pizza.” " +
+            "বাংলা: ইংরেজিতে subject + verb + object ক্রমে বাক্য হয়; “I pizza want” ভুল। " +
+            "Example: “I would like to order pizza.” " +
+            "Tip: place “want” or “would like” after “I” and before the item.",
+          correctedSample: "I would like to order pizza."
+        };
+      }
+
+      if (/^tea cup want$/.test(normalized)) {
+        return {
+          status: "incorrect",
+          text:
+            "Specific mistake: “Tea cup want” places the object before the verb and omits the subject phrase. " +
+            "English: use subject + verb + object, for example “I want a cup of tea.” " +
+            "বাংলা: “Tea cup want” এ object আগে এসেছে এবং subject phrase নেই; সঠিক ক্রম হলো subject + verb + object। " +
+            "Example: “I would like a cup of tea, please.” " +
+            "Tip: begin with “I,” then use “want” or “would like,” then name the item.",
+          correctedSample: "I would like a cup of tea, please."
+        };
+      }
+
+      match = normalized.match(/^i ([a-z]+) want$/);
+      if (match) {
+        return {
+          status: "incorrect",
+          text:
+            "Specific mistake: the object appears before “want.” " +
+            "English: use subject + verb + object: “I want " + match[1] + ".” " +
+            "বাংলা: ইংরেজিতে “I” এর পরে “want” এবং তারপর বস্তু বসে। " +
+            "Example: “I want " + match[1] + ".” " +
+            "Tip: keep “want” immediately after “I.”",
+          correctedSample: "I want " + match[1] + "."
+        };
+      }
+
+      if (/^[a-z]+ [a-z]+ want$/.test(normalized)) {
+        return {
+          status: "incorrect",
+          text:
+            "Specific mistake: the object appears before the verb and the sentence is missing “I.” " +
+            "English: begin with “I,” then use “want” or “would like,” and finally name the item. " +
+            "বাংলা: বাক্যটি “I” দিয়ে শুরু না হয়ে object আগে এসেছে; সঠিক ক্রম হলো subject + verb + object। " +
+            "Example: “I would like a cup of tea, please.” " +
+            "Tip: use “I would like…” before naming the item.",
+          correctedSample: "I would like a cup of tea, please."
+        };
+      }
+
+      if (/^i would like it to be/.test(normalized)) {
+        return {
+          status: "incorrect",
+          text:
+            "Specific mistake: “it” is unclear and “to be” is unnecessary for a direct order. " +
+            "English: name the item directly, for example “I would like to order a cake.” " +
+            "বাংলা: “it” কী বোঝাচ্ছে তা স্পষ্ট নয়; সরাসরি খাবারের নাম বলুন। " +
+            "Example: “I would like to order a cake.” " +
+            "Tip: use “I would like to order…” and name the item.",
+          correctedSample: "I would like to order a cake."
+        };
+      }
+
+      if (/i am agree|i has|he don't|she don't|more better|can able/.test(normalized)) {
+        return {
+          status: "incorrect",
+          text:
+            "Specific mistake: this sentence uses an incorrect subject-and-verb pattern. " +
+            "English: use “I agree,” “I have,” or “He does not,” depending on the intended meaning. " +
+            "বাংলা: subject ও verb-এর সঠিক রূপ ব্যবহার করুন। " +
+            "Example: “I agree.” " +
+            "Tip: check the subject and verb together.",
+          correctedSample: "I agree."
+        };
+      }
+
+      if (/^i would like (?:cup|glass|piece) of /.test(normalized)) {
+        return {
+          status: "incorrect",
+          text:
+            "Specific mistake: a singular countable item needs “a” before it. " +
+            "English: say “I would like a cup of tea.” " +
+            "বাংলা: একক গণনাযোগ্য জিনিসের আগে “a” বসে। " +
+            "Example: “I would like a cup of tea.” " +
+            "Tip: use “a” before cup, glass, or piece.",
+          correctedSample: "I would like a cup of tea."
+        };
+      }
+
+      if (/^i live [a-z]+$/.test(normalized)) {
+        return {
+          status: "incorrect",
+          text:
+            "Specific mistake: “I live” needs the preposition “in” before a city or country. " +
+            "English: say “I live in Dhaka.” " +
+            "বাংলা: শহর বা দেশের আগে “in” preposition বসে। " +
+            "Example: “I live in Dhaka.” " +
+            "Tip: use “I live in…” for a place.",
+          correctedSample: "I live in Dhaka."
+        };
+      }
+
+      if (/^i (go|eat|wake) yesterday$/.test(normalized)) {
+        return {
+          status: "incorrect",
+          text:
+            "Specific mistake: the present-tense verb is used with “yesterday.” " +
+            "English: use a past-tense verb, for example “I went yesterday.” " +
+            "বাংলা: “yesterday” ব্যবহৃত হলে past-tense verb ব্যবহার করুন। " +
+            "Example: “I went yesterday.” " +
+            "Tip: change “go” to “went” when the action happened yesterday.",
+          correctedSample: "I went yesterday."
+        };
+      }
+
+      if (/^i live in [a-z]+(?: [a-z]+)*$/.test(normalized)) {
+        return {
+          status: "correct",
+          text:
+            "Your sentence has correct subject + verb + preposition structure. " +
+            "English: “" + answer + "” " +
+            "বাংলা: “I live in…” প্যাটার্নটি শহর বা দেশের জন্য সঠিক। " +
+            "Example: “" + answer + "” " +
+            "Tip: use “in” before a city or country."
+        };
+      }
+
+      if (/^i want .+ because i (?:want|need) .+$/.test(normalized)) {
+        const match = normalized.match(
+          /^i want (.+) because i (want|need) (.+)$/
+        );
+        const secondVerb = match ? match[2] : "want";
+        const reasonObject = match ? match[3] : "something";
+        return {
+          status: "correct",
+          text: "Correct sentence structure.\n" +
+            "English example: “I want [thing] because I " + secondVerb +
+            " " + reasonObject + ".”\n" +
+            "Bengali explanation: মূল বাক্যটি “I want…” এবং কারণ অংশটি “because” দিয়ে যুক্ত; " +
+            "প্রতিটি অংশে subject + verb আছে।\n" +
+            "Tip: কারণটি ব্যাখ্যা করতে “because” ব্যবহার করুন."
+        };
+      }
+
+      if (/^i want to (?:learn|do|go|eat|drink) .+$/.test(normalized)) {
+        return {
+          status: "correct",
+          text: "Correct sentence structure.\n" +
+            "English example: “I want to [verb] [object].”\n" +
+            "Bengali explanation: “I want to…” একটি সঠিক উদ্দেশ্য গঠন; " +
+            "“I” কর্তা, “want” ক্রিয়া এবং “to” এর পর মূল verb।\n" +
+            "Tip: “want to” এর পর verb-এর base form ব্যবহার করুন."
+        };
+      }
+
+      if (/^i practise english every day$/.test(normalized) ||
+          /^i practice english every day$/.test(normalized)) {
+        return {
+          status: "correct",
+          text: "Correct sentence structure.\n" +
+            "English example: “I practise English every day.”\n" +
+            "Bengali explanation: “I” কর্তা, “practise” ক্রিয়া, “English” কর্ম এবং " +
+            "“every day” কত ঘন ঘন তা বোঝায়।\n" +
+            "Tip: দৈনন্দিন অভ্যাসের শেষে “every day” ব্যবহার করুন."
+        };
+      }
+
+      if (/^i wake up at [a-z]+(?: [a-z]+)*$/.test(normalized)) {
+        return {
+          status: "correct",
+          text:
+            "Your sentence uses the correct daily-routine pattern “I wake up at…” " +
+            "English: “" + answer + "” " +
+            "বাংলা: দৈনন্দিন অভ্যাসে “I wake up at…” প্যাটার্নটি সঠিক। " +
+            "Example: “" + answer + "” " +
+            "Tip: put the time after “at.”"
+        };
+      }
+
+      if (/^i eat [a-z]+(?: [a-z]+)* for breakfast$/.test(normalized)) {
+        return {
+          status: "correct",
+          text:
+            "Your sentence has correct subject + verb + object structure for a breakfast habit. " +
+            "English: “" + answer + "” " +
+            "বাংলা: সকালের খাবারের অভ্যাসে subject + verb + object প্যাটার্নটি সঠিক। " +
+            "Example: “" + answer + "” " +
+            "Tip: put the food before “for breakfast.”"
+        };
+      }
+
+      if (/^my name is [a-z]+(?: [a-z]+)*$/.test(normalized)) {
+        return {
+          status: "correct",
+          text:
+            "Your sentence uses the correct introduction pattern “My name is…” " +
+            "English: “" + answer + "” " +
+            "বাংলা: পরিচয় দিতে “My name is…” প্যাটার্নটি সঠিক। " +
+            "Example: “" + answer + "” " +
+            "Tip: put your name after “is.”"
+        };
+      }
+
+      if (/^i am [a-z]+(?: [a-z]+)*$/.test(normalized)) {
+        return {
+          status: "correct",
+          text:
+            "Your sentence uses the correct “I am…” description pattern. " +
+            "English: “" + answer + "” " +
+            "বাংলা: নিজের অবস্থা বা গুণ বলার জন্য “I am…” প্যাটার্নটি সঠিক। " +
+            "Example: “" + answer + "” " +
+            "Tip: put the adjective or description after “am.”"
+        };
+      }
+
+      if (/^yes i would like .+ please$/.test(normalized)) {
+        return {
+          status: "correct",
+          text:
+            "Your sentence has correct sentence structure. “Yes” gives a clear answer, " +
+            "“I would like…” makes a polite request, and “please” adds courtesy. " +
+            "English: “" + answer + "” " +
+            "বাংলা: বাক্যটি subject + polite request + courtesy প্যাটার্নে সঠিক। " +
+            "Example: “" + answer + "” " +
+            "Tip: put “please” near the end."
+        };
+      }
+
+      if (/^i would like .+ please$/.test(normalized)) {
+        return {
+          status: "correct",
+          text: "Correct sentence structure.\n" +
+            "English example: “I would like [item], please.”\n" +
+            "Bengali explanation: “I would like…” ভদ্র অনুরোধ এবং “please” বিনয়সূচক শব্দ; " +
+            "“I” কর্তা, “would like” ক্রিয়া অংশ এবং অনুরোধ করা জিনিস কর্ম।\n" +
+            "Tip: “please” সাধারণত বাক্যের শেষে রাখুন."
+        };
+      }
+
+      if (/^i would like to order (?:a |an |the |some )?[a-z]+(?: [a-z]+)*$/.test(normalized)) {
+        return {
+          status: "correct",
+          text: "Correct sentence structure.\n" +
+            "English example: “I would like to order [food].”\n" +
+            "Bengali explanation: “I would like to order…” একটি ভদ্র অর্ডার গঠন; " +
+            "“I” কর্তা, “would like to order” ক্রিয়া অংশ এবং খাবারের নাম কর্ম।\n" +
+            "Tip: “to order” এর পরে খাবারের নাম দিন."
+        };
+      }
+
+      if (/^i would like (?:a |an |the |some )?[a-z]+(?: [a-z]+)*$/.test(normalized)) {
+        return {
+          status: "correct",
+          text: "Correct sentence structure.\n" +
+            "English example: “I would like [item].”\n" +
+            "Bengali explanation: “I would like…” একটি ভদ্র অনুরোধ গঠন; " +
+            "“I” কর্তা, “would like” ক্রিয়া অংশ এবং অনুরোধ করা জিনিস কর্ম।\n" +
+            "Tip: একক গণনাযোগ্য জিনিসের আগে “a” বা “an” ব্যবহার করুন."
+        };
+      }
+
+      if (/^can i have (?:a |an )?[a-z]+(?: [a-z]+)*(?: please)?$/.test(normalized)) {
+        return {
+          status: "correct",
+          text:
+            "Your sentence uses the correct polite question pattern “Can I have…?” " +
+            "English: “" + answer + "” " +
+            "বাংলা: “Can I have…?” প্যাটার্নটি ভদ্র প্রশ্নের জন্য সঠিক। " +
+            "Example: “" + answer + "” " +
+            "Tip: use “Can I have…?” when asking for something."
+        };
+      }
+
+      if (/^i want .+ please$/.test(normalized)) {
+        return {
+          status: "correct",
+          text: "Correct sentence structure.\n" +
+            "English example: “I want [item], please.”\n" +
+            "Bengali explanation: “I want…” সরাসরি ইচ্ছা প্রকাশ করে এবং “please” বাক্যটিকে ভদ্র করে; " +
+            "“I” কর্তা, “want” ক্রিয়া এবং অনুরোধ করা জিনিস কর্ম।\n" +
+            "Tip: “please” সাধারণত বাক্যের শেষে রাখুন."
+        };
+      }
+
+      if (/^i (?:want|need) (?:a |an )?[a-z]+(?: [a-z]+)*$/.test(normalized)) {
+        return {
+          status: "correct",
+          text: "Correct sentence structure.\n" +
+            "English example: “I want [item].”\n" +
+            "Bengali explanation: বাক্যটি কর্তা + ক্রিয়া + কর্ম ক্রমে সঠিক; " +
+            "“I” কর্তা, “want/need” ক্রিয়া এবং অনুরোধ করা জিনিস কর্ম।\n" +
+            "Tip: “want” বা “need” এর পরে খাবারের নাম দিন."
+        };
+      }
+
+      const scenarioSample = findScenarioSampleByEnglish(answer);
+      if (scenarioSample) {
+        return {
+          status: "correct",
+          text: "Correct sentence structure.\n" +
+            "English rule: " + scenarioSample.grammar + "\n" +
+            "Bengali explanation: এই বাক্যটি সংশ্লিষ্ট ইংরেজি নিয়ম অনুযায়ী সঠিক।\n" +
+            "Tip: একই প্যাটার্ন ব্যবহার করে নিজের উত্তর তৈরি করুন."
+        };
+      }
+
+      return {
+        status: "unavailable",
+        text:
+          "Reliable grammar feedback is unavailable for this sentence. " +
+          "This local engine supports common beginner request patterns only."
+      };
+    }
+
+    function isAnswerRelevant(answer, question, scenario) {
+      const normalized = normalizeText(answer);
+      const questionText = normalizeText(question.english);
+      const knownFoodItems =
+        "pastry pizza tea sandwich cake water coffee rice chicken bread " +
+        "egg eggs soup salad curry vegetable fruit apple banana milk juice " +
+        "food meal";
+      const requestPattern =
+        /^i would like\b/.test(normalized) ||
+        /^yes i would like\b/.test(normalized) ||
+        /^can i have\b/.test(normalized) ||
+        /^i (?:want|need)\b/.test(normalized);
+      const foodItemMatch = normalized.split(" ").some(function (word) {
+        return (" " + knownFoodItems + " ").indexOf(" " + word + " ") !== -1;
+      });
+      const jobIntent =
+        /\b(job|work|career|because|learn|help|enjoy|team|experience)\b/
+          .test(normalized);
+      const scenarioName = scenario ? scenario.name : "";
+      const keywordMatch = question.keywords.some(function (keyword) {
+        return normalized.indexOf(keyword.toLowerCase()) !== -1;
+      });
+
+      if (scenarioName === "Restaurant") {
+        if (questionText.indexOf("pay") !== -1) {
+          return /\b(card|cash|pay|payment)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("order") !== -1 ||
+            questionText.indexOf("something to eat") !== -1 ||
+            questionText.indexOf("would you like") !== -1) {
+          return (requestPattern &&
+            (foodItemMatch ||
+             (!jobIntent && normalized.indexOf("learn") === -1))) ||
+            /^i [a-z]+ want$/.test(normalized) ||
+            keywordMatch;
+        }
+      }
+
+      if (scenarioName === "Job Interview") {
+        if (questionText.indexOf("why do you want this job") !== -1) {
+          return (/^i want\b/.test(normalized) &&
+            (jobIntent || normalized.indexOf("job") !== -1)) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("tell me your name") !== -1) {
+          return (/^my name\b/.test(normalized) ||
+            /^i am [a-z]+(?: [a-z]+)*$/.test(normalized)) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("strengths") !== -1) {
+          return (/^i am\b/.test(normalized) ||
+            /\b(patient|team|hardworking|organized|responsible)\b/
+              .test(normalized)) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("challenge") !== -1) {
+          return /\b(solved|challenge|problem|created|plan)\b/
+            .test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("work with a team") !== -1) {
+          return /\b(team|listen|share|ideas|work)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("five years") !== -1) {
+          return /\b(myself|leadership|future|years|grow)\b/
+            .test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("team member") !== -1) {
+          return /\b(would|team|deadline|help|plan)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("previous experiences") !== -1) {
+          return /\b(previous|experience|work|communication|planning|has)\b/
+            .test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("decision") !== -1) {
+          return /\b(decision|pressure|prioritized|communicated|tasks)\b/
+            .test(normalized) ||
+            keywordMatch;
+        }
+      }
+
+      if (scenarioName === "Travel") {
+        if (questionText.indexOf("where would you like to go") !== -1) {
+          return /^(i would like to go|i want to go)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("airport") !== -1) {
+          return /\b(where|check-in|counter|airport)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("ticket") !== -1) {
+          return /\b(ticket|need|dhaka)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("city center") !== -1) {
+          return /\b(bus|get off|central|stop|train)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("transport") !== -1) {
+          return /\b(train|bus|faster|than)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("miss my flight") !== -1) {
+          return /\b(contact|airline|flight|should)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("change your plans") !== -1) {
+          return /\b(will|next train|notify|hotel|plan)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("international travel") !== -1) {
+          return /\b(passport|visa|booking|details|keep)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("lost your luggage") !== -1) {
+          return /\b(help|lost|luggage|report|could)\b/.test(normalized) ||
+            keywordMatch;
+        }
+      }
+
+      if (scenarioName === "Daily Life") {
+        if (questionText.indexOf("wake up") !== -1) {
+          return /\b(wake up|at|seven|eight|nine|ten)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("eat for breakfast") !== -1) {
+          return /\b(eat|bread|eggs|breakfast)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("where do you live") !== -1) {
+          return /\b(live|dhaka|in)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("every day") !== -1) {
+          return /\b(practise|practice|english|every day)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("spend your evening") !== -1) {
+          return /\b(usually|read|family|evening|spend)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("feel tired") !== -1) {
+          return /\b(rest|water|tired|while|drink)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("routine healthier") !== -1) {
+          return /\b(exercise|regularly|fresh|food|can)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("biggest difference") !== -1) {
+          return /\b(waking up|organized|habit|helped)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("busy day") !== -1) {
+          return /\b(priority|task|would|time|focus)\b/.test(normalized) ||
+            keywordMatch;
+        }
+        if (questionText.indexOf("reduce stress") !== -1) {
+          return /\b(plan|family|support|could|stress)\b/.test(normalized) ||
+            keywordMatch;
+        }
+      }
+
+      return keywordMatch;
+    }
+
+    function getNaturalPoliteSuggestion(answer, question, scenario) {
+      const normalized = normalizeText(answer);
+      if (
+        scenario &&
+        scenario.name === "Restaurant" &&
+        normalizeText(question.english).indexOf("order") !== -1 &&
+        /^i want (?:a |an |the |some )?[a-z]+(?: [a-z]+)*$/.test(normalized)
+      ) {
+        const item = normalized.replace(/^i want /, "");
+        return "I would like " + item + ", please.";
+      }
+      return "";
+    }
+
+    async function buildCorrection(
+      answer,
+      question,
+      scenario,
+      grammar,
+      relevant
+    ) {
+      if (relevant && grammar.status === "correct") {
+        const politeSuggestion =
+          getNaturalPoliteSuggestion(answer, question, scenario);
+        return politeSuggestion
+          ? "No correction needed. Your answer is correct.\n" +
+            "Natural polite suggestion: “" + politeSuggestion + "”"
+          : "No correction needed. Your answer is correct.";
+      }
+
+      if (grammar.status === "incorrect" && grammar.correctedSample) {
+        const correctedMeaning = await translateAnswerToBengali(
+          grammar.correctedSample
+        );
+        return "Your original answer: “" + answer + "”\n" +
+          "Specific mistake: " +
+          (grammar.text.split("English:")[0].replace("Specific mistake:", "").trim()) +
+          "\nCorrected sentence: “" + grammar.correctedSample + "”\n" +
+          "Bengali meaning: " + correctedMeaning.text;
+      }
+
+      if (relevant && grammar.status === "unavailable") {
+        return "Reliable correction is unavailable for this sentence. " +
+          "The local engine cannot safely create a corrected sample.";
+      }
+
+      const sample = question.correction || "I would like to order a meal.";
+      const sampleMeaning = await translateAnswerToBengali(sample);
+      return "Your original answer: “" + answer + "”\n" +
+        "This answer does not clearly address the current question.\n" +
+        "Relevant example: “" + sample + "”\n" +
+        "Why it is relevant: it directly answers the current question.\n" +
+        "Bengali meaning: " + sampleMeaning.text;
+    }
+
+    async function evaluateAnswer(question, answer, scenario, difficulty) {
+      const grammar = analyzeGrammar(answer);
+      const relevant = isAnswerRelevant(answer, question, scenario);
+      const meaningResult = await translateAnswerToBengali(answer);
+      const correction = await buildCorrection(
+        answer,
+        question,
+        scenario,
+        grammar,
+        relevant
+      );
+      const words = normalizeText(answer).split(" ");
+      const relevanceScore = relevant ? 60 : 20;
+      const sentenceScore = words.length >= 4 ? 20 : words.length >= 2 ? 12 : 5;
+      const grammarScore = grammar.status === "correct"
+        ? 20
+        : grammar.status === "incorrect" ? 8 : 5;
+
+      return {
+        answer: answer,
+        question: question,
+        scenario: scenario,
+        difficulty: difficulty,
+        score: Math.min(100, relevanceScore + sentenceScore + grammarScore),
+        bengaliMeaning: meaningResult.text,
+        translationWarning: meaningResult.warning || "",
+        translationError: meaningResult.reliable === false,
+        correction: correction,
+        grammar: grammar.text
+      };
+    }
+
+    function renderFeedback(feedback) {
+      document.getElementById("meaningText").textContent =
+        feedback.bengaliMeaning;
+      document.getElementById("correctionText").textContent =
+        feedback.correction;
+      document.getElementById("grammarText").textContent =
+        feedback.grammar;
+      recognizedBox.hidden = false;
+      feedbackSection.hidden = false;
+      retryTranslationButton.hidden =
+        !feedback.translationError;
+    }
+
+    function clearFeedbackForNewAnswer() {
+      recognizedBox.hidden = true;
+      feedbackSection.hidden = true;
+      document.getElementById("recognizedText").textContent = "";
+      document.getElementById("bengaliAnswerText").textContent = "";
+      document.getElementById("englishTranslationText").textContent = "";
+      document.getElementById("meaningText").textContent = "";
+      document.getElementById("correctionText").textContent = "";
+      document.getElementById("grammarText").textContent = "";
+      retryTranslationButton.hidden = true;
+      recognizedEnglishSection.hidden = false;
+      bengaliAnswerSection.hidden = true;
+      englishTranslationSection.hidden = true;
+    }
+
+    async function showAnswerFeedback(answer, options) {
+      const requestId = ++answerRequestId;
+      const question = currentQuestions[questionIndex];
+      const scenario = scenarios[selectedScenario];
+      const difficulty = selectedLevel;
+      const latestAnswer = answer.trim();
+      const sourceMode = options && options.sourceMode
+        ? options.sourceMode
+        : "en";
+
+      latestFeedbackContext = {
+        sourceMode: sourceMode,
+        answer: latestAnswer,
+        bengaliAnswer: options && options.bengaliAnswer
+          ? options.bengaliAnswer
+          : ""
+      };
+
+      clearFeedbackForNewAnswer();
+      document.getElementById("meaningText").textContent =
+        "Evaluating Bengali meaning...";
+      document.getElementById("correctionText").textContent =
+        "Evaluating the answer...";
+      document.getElementById("grammarText").textContent =
+        "Analyzing sentence formation...";
+      recognizedBox.hidden = false;
+      feedbackSection.hidden = false;
+
+      if (sourceMode === "bn") {
+        recognizedEnglishSection.hidden = true;
+        bengaliAnswerSection.hidden = false;
+        englishTranslationSection.hidden = false;
+        document.getElementById("bengaliAnswerText").textContent =
+          options.bengaliAnswer;
+        document.getElementById("englishTranslationText").textContent =
+          latestAnswer;
+      } else {
+        recognizedEnglishSection.hidden = false;
+        bengaliAnswerSection.hidden = true;
+        englishTranslationSection.hidden = true;
+        document.getElementById("recognizedText").textContent =
+          latestAnswer;
+      }
+
+      const evaluation = await evaluateAnswer(
+        question,
+        latestAnswer,
+        scenario,
+        difficulty
+      );
+      if (requestId !== answerRequestId) {
+        return;
+      }
+      storeSessionAnswer({
+        questionIndex: questionIndex,
+        score: evaluation.score,
+        answer: latestAnswer,
+        question: question,
+        correction: evaluation.correction,
+        grammarFeedback: evaluation.grammar
+      });
+
+      renderFeedback(evaluation);
+      if (evaluation.translationWarning) {
+        setStatus(
+          practiceStatus,
+          evaluation.translationWarning,
+          false
+        );
+      } else {
+        setStatus(
+          practiceStatus,
+          "Answer reviewed. Read the feedback below.",
+          false
+        );
+      }
+      nextButton.textContent =
+        questionIndex === currentQuestions.length - 1
+          ? "Show My Report"
+          : "Next Question";
+    }
+
+    async function showBengaliAnswerFeedback(bengaliAnswer) {
+      const requestId = ++answerRequestId;
+      const latestAnswer = bengaliAnswer.trim();
+      latestFeedbackContext = {
+        sourceMode: "bn",
+        answer: latestAnswer,
+        bengaliAnswer: latestAnswer
+      };
+      clearFeedbackForNewAnswer();
+      recognizedBox.hidden = false;
+      recognizedEnglishSection.hidden = true;
+      bengaliAnswerSection.hidden = false;
+      englishTranslationSection.hidden = false;
+      document.getElementById("bengaliAnswerText").textContent =
+        latestAnswer;
+      document.getElementById("englishTranslationText").textContent =
+        "Translating Bengali answer...";
+      document.getElementById("meaningText").textContent =
+        "Evaluating Bengali meaning...";
+      document.getElementById("correctionText").textContent =
+        "Evaluating the English translation...";
+      document.getElementById("grammarText").textContent =
+        "Analyzing the English translation...";
+      feedbackSection.hidden = false;
+
+      const translation = await translateBengaliToEnglish(latestAnswer);
+      if (requestId !== answerRequestId) {
+        return;
+      }
+      if (!translation.reliable) {
+        document.getElementById("englishTranslationText").textContent =
+          translation.text +
+          " Unsupported part: “" + translation.unsupported + "”.";
+        document.getElementById("meaningText").textContent =
+          "Bengali meaning is unavailable because the English translation is uncertain.";
+        document.getElementById("correctionText").textContent =
+          "Reliable English correction is unavailable for this translation.";
+        document.getElementById("grammarText").textContent =
+          "Reliable grammar feedback is unavailable for this translation.";
+        retryTranslationButton.hidden = false;
+        storeSessionAnswer({
+          questionIndex: questionIndex,
+          score: 0,
+          answer: latestAnswer,
+          question: currentQuestions[questionIndex],
+          correction:
+            "Reliable English correction is unavailable for this translation.",
+          grammarFeedback:
+            "Reliable grammar feedback is unavailable for this translation.",
+          unavailable: true
+        });
+        nextButton.textContent =
+          questionIndex === currentQuestions.length - 1
+            ? "Show My Report"
+            : "Next Question";
+        setStatus(
+          practiceStatus,
+          "Bengali translation is uncertain. Unsupported text was identified.",
+          true
+        );
+        return;
+      }
+
+      document.getElementById("englishTranslationText").textContent =
+        translation.text;
+      await showAnswerFeedback(translation.text, {
+        sourceMode: "bn",
+        bengaliAnswer: latestAnswer
+      });
+    }
+
+    async function retryLatestTranslation() {
+      if (!latestFeedbackContext) {
+        return;
+      }
+      retryTranslationButton.disabled = true;
+      retryTranslationButton.textContent = "Retrying...";
+      try {
+        if (latestFeedbackContext.sourceMode === "bn") {
+          await showBengaliAnswerFeedback(
+            latestFeedbackContext.bengaliAnswer
+          );
+        } else {
+          await showAnswerFeedback(latestFeedbackContext.answer);
+        }
+      } finally {
+        retryTranslationButton.disabled = false;
+        retryTranslationButton.textContent = "Retry Translation";
+      }
+    }
+
+    function resetRecognitionControls() {
+      answerButton.disabled = false;
+      answerBengaliButton.disabled = false;
+      answerButton.classList.remove("listening");
+      answerBengaliButton.classList.remove("listening");
+      answerButton.textContent = "🎤 Answer in English";
+      answerBengaliButton.textContent = "🎤 Answer in Bengali";
+    }
+
+    function abortActiveRecognition() {
+      if (activeRecognition) {
+        try {
+          activeRecognition.abort();
+        } catch (error) {
+          console.error("Active recognition could not be stopped:", error);
+        }
+      }
+      activeRecognition = null;
+      activeRecognitionMode = null;
+      resetRecognitionControls();
+    }
+
+    function stopActiveRecognition() {
+      if (!activeRecognition) {
+        return;
+      }
+
+      setStatus(practiceStatus, "Finishing recording...", false);
+      try {
+        activeRecognition.stop();
+      } catch (error) {
+        abortActiveRecognition();
+        console.error("Recording could not be stopped:", error);
+      }
+    }
+
+    function startListening(mode) {
+      const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognitionMode = mode === "bn" ? "bn" : "en";
+
+      if (!SpeechRecognition) {
+        setStatus(
+          practiceStatus,
+          recognitionMode === "bn"
+            ? "Bengali speech recognition is not supported in this browser. Try a browser with bn-IN speech recognition."
+            : "English speech recognition is not supported in this browser. Try a browser with en-IN speech recognition.",
+          true
+        );
+        return;
+      }
+
+      clearFeedbackForNewAnswer();
+
+      if (activeRecognition) {
+        if (activeRecognitionMode === recognitionMode) {
+          stopActiveRecognition();
+          return;
+        }
+        abortActiveRecognition();
+      }
+
+      const recognition = new SpeechRecognition();
+      let hasOutcome = false;
+      let hasError = false;
+      activeRecognition = recognition;
+      activeRecognitionMode = recognitionMode;
+      recognition.lang = recognitionMode === "bn" ? "bn-IN" : "en-IN";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      resetRecognitionControls();
+      if (recognitionMode === "bn") {
+        answerButton.disabled = true;
+        answerBengaliButton.classList.add("listening");
+        answerBengaliButton.textContent = "Stop / Finish";
+        setStatus(practiceStatus, "Listening in Bengali (bn-IN)...", false);
+      } else {
+        answerBengaliButton.disabled = true;
+        answerButton.classList.add("listening");
+        answerButton.textContent = "Stop / Finish";
+        setStatus(practiceStatus, "Listening in English (en-IN)...", false);
+      }
+
+      recognition.onresult = function (event) {
+        if (activeRecognition !== recognition || hasOutcome) {
+          return;
+        }
+        const transcript = event.results[0][0].transcript.trim();
+        if (!transcript) {
+          setStatus(
+            practiceStatus,
+            recognitionMode === "bn"
+              ? "No clear Bengali speech was recognized. Please try again."
+              : "No clear English speech was recognized. Please try again.",
+            true
+          );
+          return;
+        }
+        hasOutcome = true;
+        if (recognitionMode === "bn") {
+          showBengaliAnswerFeedback(transcript);
+        } else {
+          showAnswerFeedback(transcript);
+        }
+      };
+
+      recognition.onnomatch = function () {
+        if (activeRecognition !== recognition) {
+          return;
+        }
+        hasError = true;
+        setStatus(
+          practiceStatus,
+          recognitionMode === "bn"
+            ? "No clear Bengali speech was recognized. Please try again."
+            : "No clear English speech was recognized. Please try again.",
+          true
+        );
+      };
+
+      recognition.onerror = function (event) {
+        if (activeRecognition !== recognition) {
+          return;
+        }
+        hasError = true;
+        const messages = {
+          "no-speech": "No speech detected. Please speak clearly and try again.",
+          "audio-capture": "No microphone was found. Check your microphone.",
+          "not-allowed": "Microphone permission was blocked. Allow access and try again.",
+          "network": "A network error interrupted recognition. Please try again.",
+          "aborted": "Listening was stopped. Please try again.",
+          "service-not-allowed": "Speech recognition is unavailable in this browser."
+        };
+        const modeMessage = recognitionMode === "bn"
+          ? "Bengali speech recognition stopped. Please try again."
+          : "English speech recognition stopped. Please try again.";
+        setStatus(
+          practiceStatus,
+          messages[event.error] || modeMessage,
+          true
+        );
+      };
+
+      recognition.onend = function () {
+        if (activeRecognition === recognition) {
+          activeRecognition = null;
+          activeRecognitionMode = null;
+          resetRecognitionControls();
+          if (hasError && !hasOutcome) {
+            if (recognitionMode === "bn") {
+              answerBengaliButton.textContent = "Retry Bengali";
+            } else {
+              answerButton.textContent = "Retry English";
+            }
+          }
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (error) {
+        activeRecognition = null;
+        activeRecognitionMode = null;
+        resetRecognitionControls();
+        setStatus(
+          practiceStatus,
+          "Could not start the microphone. Please try again.",
+          true
+        );
+        console.error("Microphone could not start:", error);
+      }
+    }
+
+    function displayQuestion() {
+      const scenario = scenarios[selectedScenario];
+      const question = currentQuestions[questionIndex];
+      document.getElementById("scenarioLabel").textContent =
+        scenario.icon + " " + scenario.name + " • " + selectedLevel.charAt(0).toUpperCase() +
+        selectedLevel.slice(1);
+      document.getElementById("questionProgress").textContent =
+        "Question " + (questionIndex + 1) + " of " + currentQuestions.length;
+      document.getElementById("characterName").textContent = scenario.character;
+      document.getElementById("questionText").textContent = question.english;
+      document.getElementById("questionBengali").textContent =
+        "বাংলা অর্থ: " + question.bengali;
+      document.getElementById("progressFill").style.width =
+        ((questionIndex / currentQuestions.length) * 100) + "%";
+      document.querySelector(".progress-track").setAttribute(
+        "aria-valuenow",
+        Math.round((questionIndex / currentQuestions.length) * 100)
+      );
+      latestFeedbackContext = null;
+      clearFeedbackForNewAnswer();
+      recognizedBox.hidden = true;
+      feedbackSection.hidden = true;
+      abortActiveRecognition();
+      setStatus(practiceStatus, "Tap Listen to hear the question.", false);
+    }
+
+    function startSession() {
+      const scenario = scenarios[selectedScenario];
+      currentQuestions = scenario.levels[selectedLevel].slice();
+      questionIndex = 0;
+      sessionAnswers = [];
+      setupSection.hidden = true;
+      reportSection.hidden = true;
+      practiceSection.hidden = false;
+      abortActiveRecognition();
+      displayQuestion();
+      speakQuestion();
+    }
+
+    function showReport() {
+      if (!sessionAnswers.length) {
+        document.getElementById("scoreCircle").style.setProperty("--score", "0%");
+        document.getElementById("scoreText").textContent = "0%";
+        document.getElementById("reportText").innerHTML =
+          "<p><strong>No completed answers were available for this session.</strong></p>";
+        practiceSection.hidden = true;
+        reportSection.hidden = false;
+        return;
+      }
+      const totalScore = sessionAnswers.reduce(function (sum, answer) {
+        return sum + answer.score;
+      }, 0);
+      const average = Math.round(totalScore / sessionAnswers.length);
+      const weakest = sessionAnswers.slice().sort(function (a, b) {
+        return a.score - b.score;
+      })[0];
+      const strongCount = sessionAnswers.filter(function (answer) {
+        return answer.score >= 85;
+      }).length;
+      const needsPracticeCount = sessionAnswers.length - strongCount;
+
+      let summary;
+      if (average >= 85) {
+        summary = "Excellent session. You are forming clear, useful English sentences.";
+      } else if (average >= 65) {
+        summary = "Good progress. Review the corrections and practice the same situation again.";
+      } else {
+        summary = "You are beginning well. Repeat the questions slowly and use the model sentences.";
+      }
+
+      document.getElementById("scoreCircle").style.setProperty("--score", average + "%");
+      document.getElementById("scoreText").textContent = average + "%";
+      document.getElementById("reportText").innerHTML =
+        "<p><strong>" + summary + "</strong></p>" +
+        "<p>Strong answers: " + strongCount + " of " + sessionAnswers.length + "</p>" +
+        "<p>Answers needing practice: " + needsPracticeCount + "</p>" +
+        "<p><strong>Focus for next session:</strong> " +
+        weakest.grammarFeedback + "</p>" +
+        "<p><strong>Best model sentence:</strong> " +
+        weakest.correction + "</p>";
+
+      const saved = savePracticeProgress(average);
+      if (!saved) {
+        document.getElementById("reportText").innerHTML +=
+          "<p><strong>Practice progress could not be saved:</strong> " +
+          practiceStorageError + "</p>";
+      }
+
+      practiceSection.hidden = true;
+      reportSection.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("startButton").addEventListener("click", function () {
+      const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        setStatus(
+          setupStatus,
+          "This browser does not support speech recognition. Use a supported browser to answer with a microphone.",
+          true
+        );
+      }
+      startSession();
+    });
+
+    document.getElementById("listenQuestion").addEventListener("click", speakQuestion);
+    answerButton.addEventListener("click", function () {
+      startListening("en");
+    });
+    answerBengaliButton.addEventListener("click", function () {
+      startListening("bn");
+    });
+    retryTranslationButton.addEventListener(
+      "click",
+      retryLatestTranslation
+    );
+
+    nextButton.addEventListener("click", function () {
+      if (questionIndex === currentQuestions.length - 1) {
+        showReport();
+        return;
+      }
+      questionIndex += 1;
+      displayQuestion();
+      speakQuestion();
+    });
+
+    document.getElementById("practiceAgain").addEventListener("click", startSession);
+    document.getElementById("changeSetup").addEventListener("click", function () {
+      reportSection.hidden = true;
+      setupSection.hidden = false;
+      abortActiveRecognition();
+      setStatus(setupStatus, "Choose a scenario and difficulty.", false);
+    });
+
+    createScenarioChoices();
+  </script>
+</body>
+</html>

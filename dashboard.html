@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpeakLume AI | Student Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#080d24;color:white}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;background:#101936}
+.logo{font-size:25px;font-weight:bold;color:#35caff}
+button{border:0;border-radius:9px;padding:12px 18px;cursor:pointer;font-weight:bold}
+.logout{background:#26375d;color:white}
+main{max-width:1100px;margin:45px auto;padding:20px}
+h1{font-size:34px}
+.welcome{color:#b8c8e8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:30px}
+.card{background:#142044;border:1px solid #29416e;border-radius:16px;padding:25px}
+.card h2{color:#48caff}
+.card p{color:#c2cde3;line-height:1.6}
+.card button{background:linear-gradient(90deg,#13c9ee,#a66bff);color:white}
+.progress-section{grid-column:1/-1}
+.progress-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:20px 0}
+.progress-card{background:#0f1938;border:1px solid #29416e;border-radius:12px;padding:18px}
+.progress-card span{display:block;color:#b8c8e8;margin-bottom:8px}
+.progress-card strong{font-size:28px;color:#48caff}
+.progress-track{height:14px;background:#26375d;border-radius:8px;overflow:hidden;margin:12px 0 24px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#13c9ee,#a66bff);transition:width .3s ease}
+.table-wrap{overflow-x:auto}
+.score-table{width:100%;border-collapse:collapse;min-width:520px}
+.score-table th,.score-table td{padding:12px;border-bottom:1px solid #29416e;text-align:left}
+.score-table th{color:#48caff}
+.progress-error{color:#ffb3b3;min-height:20px}
+footer{text-align:center;color:#8292b4;padding:30px}
+@media (max-width:600px){
+  header{padding:18px 5%}
+  main{margin:25px auto;padding:14px}
+  h1{font-size:28px}
+  .progress-card strong{font-size:24px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">SpeakLume AI</div>
+<button class="logout" onclick="logout()">Log Out</button>
+</header>
+<main>
+<h1>Welcome to Your Dashboard!</h1>
+<p class="welcome">Your English learning journey starts here.</p>
+<div class="grid">
+<div class="card">
+<h2>🎯 Practice English Daily</h2>
+<p>Practice real-life English conversations with guided scenarios and microphone feedback.</p>
+<p id="simulatorProgressSummary">No practice sessions yet.</p>
+<button onclick="window.location.href='simulator.html'">Start Daily Practice</button>
+</div>
+<div class="card">
+<h2>🌐 Translator</h2>
+<p>Translate English and Bengali text or speech.</p>
+<button onclick="window.location.href='translator.html'">Open Translator</button>
+</div>
+<div class="card">
+<h2>📚 Lessons</h2>
+<p>Learn English step by step with structured lessons.</p>
+<button onclick="window.location.href='lessons.html'">Start Learning</button>
+</div>
+<div class="card">
+<h2>💬 AI Conversation</h2>
+<p>Practice everyday English conversations.</p>
+<button onclick="alert('AI Conversation coming soon!')">Practice Now</button>
+</div>
+<div class="card">
+<h2>📖 Vocabulary</h2>
+<p>Build your English vocabulary every day.</p>
+<button onclick="alert('Vocabulary coming soon!')">Explore Words</button>
+</div>
+<div class="card">
+<h2>✍️ Grammar</h2>
+<p>Improve your English grammar skills.</p>
+<button onclick="alert('Grammar coming soon!')">Study Grammar</button>
+</div>
+<div class="card">
+<h2>🎤 Speaking Practice</h2>
+<p>Build confidence in spoken English.</p>
+<button onclick="alert('Speaking Practice coming soon!')">Practice Speaking</button>
+</div>
+<div class="card">
+<h2>📊 My Progress</h2>
+<p>Track your learning progress and achievements.</p>
+<button onclick="document.getElementById('progress').scrollIntoView({behavior:'smooth'})">View Progress</button>
+</div>
+<section class="card progress-section" id="progress">
+<h2>📊 Student Progress</h2>
+<p>Track your completed lessons and quiz scores.</p>
+<div class="progress-grid">
+<div class="progress-card">
+<span>Completed Lessons</span>
+<strong id="completedLessons">0 / 2</strong>
+</div>
+<div class="progress-card">
+<span>Overall Learning Progress</span>
+<strong id="overallProgress">0%</strong>
+</div>
+</div>
+<div class="progress-track" role="progressbar" aria-label="Overall learning progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+<div class="progress-fill" id="progressFill"></div>
+</div>
+<h3>Quiz Scores</h3>
+<div class="table-wrap">
+<table class="score-table">
+<thead>
+<tr><th>Lesson</th><th>Basic</th><th>Medium</th><th>Hard</th></tr>
+</thead>
+<tbody id="scoreRows"></tbody>
+</table>
+</div>
+<p class="progress-error" id="progressError" role="alert"></p>
+</section>
+</div>
+</main>
+<footer>© 2026 SpeakLume AI. The Future of English Learning.</footer>
+<script src="progress.js"></script>
+<script>
+function logout(){
+  window.location.href="auth.html/login.html";
+}
+
+function renderProgress(){
+  const data = SpeakLumeProgress.getDashboardData();
+  const completedLessons = document.getElementById("completedLessons");
+  const overallProgress = document.getElementById("overallProgress");
+  const progressFill = document.getElementById("progressFill");
+  const progressTrack = progressFill.parentElement;
+  const scoreRows = document.getElementById("scoreRows");
+  const progressError = document.getElementById("progressError");
+
+  completedLessons.textContent =
+    data.completedLessons + " / " + data.totalLessons;
+  overallProgress.textContent = data.overallProgress + "%";
+  progressFill.style.width = data.overallProgress + "%";
+  progressTrack.setAttribute("aria-valuenow", data.overallProgress);
+  scoreRows.textContent = "";
+
+  [
+    { id: "lesson1", name: "Lesson 1: Introduction" },
+    { id: "lesson2", name: "Lesson 2: Daily Conversations" }
+  ].forEach(function (lesson) {
+    const row = document.createElement("tr");
+    const lessonCell = document.createElement("td");
+    lessonCell.textContent = lesson.name;
+    row.appendChild(lessonCell);
+
+    ["basic", "medium", "hard"].forEach(function (level) {
+      const scoreCell = document.createElement("td");
+      scoreCell.textContent =
+        data.lessons[lesson.id].scores[level] + " / 5";
+      row.appendChild(scoreCell);
+    });
+
+    scoreRows.appendChild(row);
+  });
+
+  const storageError = SpeakLumeProgress.getStorageError();
+  progressError.textContent = storageError
+    ? "Progress could not be loaded or saved: " + storageError
+    : "";
+}
+
+function renderSimulatorProgress(){
+  const summary = document.getElementById("simulatorProgressSummary");
+  try {
+    const saved = window.localStorage.getItem("speakLumeSimulatorProgress");
+    if (!saved) {
+      summary.textContent = "No practice sessions yet.";
+      return;
+    }
+
+    const progress = JSON.parse(saved);
+    const completed = progress.completed || {};
+    let completedLevels = 0;
+    Object.keys(completed).forEach(function (scenarioId) {
+      completedLevels += Object.keys(completed[scenarioId] || {}).length;
+    });
+
+    if (progress.lastSession) {
+      summary.textContent =
+        "Last practice: " + progress.lastSession.score +
+        "% • " + completedLevels + " scenario levels completed.";
+    } else {
+      summary.textContent =
+        completedLevels + " scenario levels completed.";
+    }
+  } catch (error) {
+    summary.textContent = "Practice progress could not be loaded.";
+    console.error("Dashboard simulator progress could not be loaded:", error);
+  }
+}
+
+renderProgress();
+renderSimulatorProgress();
+
+window.addEventListener("storage", function (event) {
+  if (event.key === SpeakLumeProgress.getStorageKey()) {
+    renderProgress();
+  }
+  if (event.key === "speakLumeSimulatorProgress") {
+    renderSimulatorProgress();
+  }
+});
+</script>
+</body>
